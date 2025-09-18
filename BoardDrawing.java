@@ -3,7 +3,7 @@ import java.awt.geom.*;
 import java.util.ArrayList;
 import javax.swing.*;
 
-public class BoardDrawing extends JComponent{
+public class BoardDrawing extends JComponent {
 	private GameState state;
 	private Rectangle board;
 	private Rectangle textBack;
@@ -18,100 +18,139 @@ public class BoardDrawing extends JComponent{
 	final int HOLE_OFFSET = 25;
 	final int HOLE_START_X = BOARD_START_X + HOLE_OFFSET;
 	final int HOLE_START_Y = BOARD_START_Y + BOARD_HEIGHT - HOLE_OFFSET - HOLE_DIAMETER;
-	
-	
+
 	public BoardDrawing(GameState gs) {
 		state = gs;
-		//initializes the board
+		// initializes the board
 		board = new Rectangle(BOARD_START_X, BOARD_START_Y, BOARD_WIDTH, BOARD_HEIGHT);
-		//initializes the gamestate message text back
+		// initializes the gamestate message text back
 		textBack = new Rectangle(BOARD_START_X + (BOARD_WIDTH / 2) - 100, BOARD_START_Y - 50, 200, 40);
-		//initializes the holes in the board
+		// initializes the holes in the board
 		holes = new ArrayList<>();
-		for(int i = 0; i < 7; i++) {
-			for(int j = 0; j < 6; j++) {
-				Ellipse2D.Double hole = new Ellipse2D.Double(HOLE_START_X + i * HOLE_DISTANCE, HOLE_START_Y - j * HOLE_DISTANCE, HOLE_DIAMETER, HOLE_DIAMETER);
+		for (int i = 0; i < 7; i++) {
+			for (int j = 0; j < 6; j++) {
+				Ellipse2D.Double hole = new Ellipse2D.Double(HOLE_START_X + i * HOLE_DISTANCE,
+						HOLE_START_Y - j * HOLE_DISTANCE, HOLE_DIAMETER, HOLE_DIAMETER);
 				holes.add(hole);
 			}
 		}
 	}
-	
-	public void paintComponent(Graphics g){
+
+	public void paintComponent(Graphics g) {
 		Graphics2D g2 = (Graphics2D) g;
 		g2.setFont(new Font("TimesRoman", Font.BOLD, 20));
-		
-		//draws the board
+
+		// draws the board
 		g2.setColor(Color.blue);
 		g2.fill(board);
-		
-		//draws the holes
+
+		// draws the holes
 		g2.setColor(Color.white);
-		for(Ellipse2D.Double hole : holes) g2.fill(hole);
-		
-		//draws the row labeling
+		for (Ellipse2D.Double hole : holes)
+			g2.fill(hole);
+
+		// draws the row labeling
 		g2.setColor(Color.black);
-		for(int i = 0; i < 7; i ++) {
-			int w = (int) g2.getFontMetrics().stringWidth(Integer.toString(i+1));
-			g2.drawString(Integer.toString(i+1), HOLE_START_X + HOLE_DIAMETER / 2 - w / 2 + i * HOLE_DISTANCE, BOARD_START_Y + BOARD_HEIGHT + 25);
+		for (int i = 0; i < 7; i++) {
+			int w = (int) g2.getFontMetrics().stringWidth(Integer.toString(i + 1));
+			g2.drawString(Integer.toString(i + 1), HOLE_START_X + HOLE_DIAMETER / 2 - w / 2 + i * HOLE_DISTANCE,
+					BOARD_START_Y + BOARD_HEIGHT + 25);
 		}
-		
-		//draws the proper game state message
-		if(state.getRedWins()) {
+
+		// draws the proper game state message
+		if (state.getRedWins()) {
 			g2.setColor(Color.red);
 			g2.fill(textBack);
 			g.setColor(Color.black);
 			stateMessage = "RED WINS!";
-		}
-		else if(state.getYellowWins()) {
+		} else if (state.getYellowWins()) {
 			g2.setColor(Color.yellow);
 			g2.fill(textBack);
 			g.setColor(Color.black);
 			stateMessage = "YELLOW WINS!";
-		}
-		else if(state.getGameOver()) {
+		} else if (state.getGameOver()) {
 			g2.setColor(Color.black);
 			g2.fill(textBack);
 			g.setColor(Color.white);
 			stateMessage = "IT'S A TIE!";
-		}
-		else if(state.getRedsTurn()) {
+		} else if (state.getRedsTurn()) {
 			g2.setColor(Color.lightGray);
 			g2.fill(textBack);
 			g.setColor(Color.red);
 			stateMessage = "Red's Turn";
-		}
-		else{
+		} else {
 			g2.setColor(Color.lightGray);
 			g2.fill(textBack);
 			g.setColor(Color.yellow);
 			stateMessage = "Yellow's Turn";
 		}
 		int stringWidth = (int) g2.getFontMetrics().stringWidth(stateMessage);
-		int strX = BOARD_START_X + (BOARD_WIDTH  - stringWidth) / 2;
+		int strX = BOARD_START_X + (BOARD_WIDTH - stringWidth) / 2;
 		g2.drawString(stateMessage, strX, BOARD_START_Y - 22);
-		
-		//draws the error message (if there is any)
-		if(state.getError() != null) {
+
+		// draws the error message (if there is any)
+		if (state.getError() != null) {
 			g2.setColor(Color.black);
 			g2.drawString("Oops!", 15, 220);
 			g2.drawString(state.getError(), 15, 250);
 		}
-		
-		//draws the pieces
-		for(int i = 0; i < state.getPieces().length; i++) {
-			for(int j = 0; j < state.getPieces()[0].length; j++) {
-				if(state.getPieces()[i][j] == null);
-				else if (state.getPieces()[i][j] == true) {
+
+		// VG - Changed to adapt to the Cell class and draws lucky coins
+		// draws the pieces
+		for (int i = 0; i < state.getPieces().length; i++) {
+			for (int j = 0; j < state.getPieces()[0].length; j++) {
+				if (state.getPieces()[i][j].getColor() == 'o')
+					;
+				else if (state.getPieces()[i][j].getColor() == 'r') {
 					g2.setColor(Color.red);
-					g2.fill(new Ellipse2D.Double(HOLE_START_X + 2 + i * HOLE_DISTANCE, HOLE_START_Y + 2 - j * HOLE_DISTANCE, HOLE_DIAMETER - 4, HOLE_DIAMETER - 4));
-				}
-				else {
+					g2.fill(new Ellipse2D.Double(HOLE_START_X + 2 + i * HOLE_DISTANCE,
+							HOLE_START_Y + 2 - j * HOLE_DISTANCE, HOLE_DIAMETER - 4, HOLE_DIAMETER - 4));
+				} else if (state.getPieces()[i][j].getColor() == 'y') {
 					g2.setColor(Color.yellow);
-					g2.fill(new Ellipse2D.Double(HOLE_START_X + 2 + i * HOLE_DISTANCE, HOLE_START_Y + 2 - j * HOLE_DISTANCE, HOLE_DIAMETER - 4, HOLE_DIAMETER - 4));
+					g2.fill(new Ellipse2D.Double(HOLE_START_X + 2 + i * HOLE_DISTANCE,
+							HOLE_START_Y + 2 - j * HOLE_DISTANCE, HOLE_DIAMETER - 4, HOLE_DIAMETER - 4));
+				} else if (state.getPieces()[i][j].getColor() == 'l') {
+					g2.setColor(new Color(64, 224, 208));
+					// NEED TO DO: ADD 4-LEAF CLOVER
+					g2.fill(new Ellipse2D.Double(HOLE_START_X + 2 + i * HOLE_DISTANCE,
+							HOLE_START_Y + 2 - j * HOLE_DISTANCE, HOLE_DIAMETER - 4, HOLE_DIAMETER - 4));
 				}
 			}
 		}
 	}
+
+	// VG - returns the x coordinate of the start of the board
+	public int getBoardStartX() {
+		return BOARD_START_X;
+	}
+
+	// VG - returns the x coordinate of the start of the board
+	public int getBoardStartY() {
+		return BOARD_START_Y;
+	}
+
+	// VG - returns board width
+	public int getBoardWidth() {
+		return BOARD_WIDTH;
+	}
+
+	// VG - returns board height
+	public int getBoardHeight() {
+		return BOARD_HEIGHT;
+	}
+
+	// VG - returns hole diameter
+	public int getHoleDiameter() {
+		return HOLE_DIAMETER;
+	}
+
+	// VG - returns hole distance
+	public int getHoleDistance() {
+		return HOLE_DISTANCE;
+	}
+
+	// VG - returns hole offset
+	public int getHoleOffset() {
+		return HOLE_OFFSET;
+	}
 }
-	
-	
