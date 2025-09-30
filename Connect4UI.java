@@ -111,6 +111,17 @@ public class Connect4UI {
 				board.repaint();
 			}
 		});
+		playButton.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent event) {
+				cardLayout.show(mainPanel, "MODE_SELECT");
+			}
+		});
+
+		multiplayerButton.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent event) {
+				cardLayout.show(mainPanel, "GAME");
+			}
+		});
 
 		JPanel buttons = new JPanel();
 		buttons.add(button1);
@@ -130,17 +141,6 @@ public class Connect4UI {
 		mainPanel.add(modeSelectPanel, "MODE_SELECT");
 		mainPanel.add(gamePanel, "GAME");
 
-		playButton.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				cardLayout.show(mainPanel, "MODE_SELECT");
-			}
-		});
-
-		multiplayerButton.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				cardLayout.show(mainPanel, "GAME");
-			}
-		});
 
 		frame.add(mainPanel);
 		frame.setSize(750, 550);
