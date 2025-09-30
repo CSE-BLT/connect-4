@@ -20,7 +20,6 @@ public class Connect4UI {
 		playButtonWrapper.add(playButton);
 		homeScreenPanel.add(playButtonWrapper, BorderLayout.SOUTH);
 
-		// --- 2. Mode Select Panel ---
 		JPanel modeSelectPanel = new JPanel(new GridBagLayout());
 		GridBagConstraints gbc = new GridBagConstraints();
 		gbc.gridwidth = GridBagConstraints.REMAINDER;
