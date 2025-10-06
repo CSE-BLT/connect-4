@@ -170,13 +170,9 @@ public class GameState {
 			// initializes a 4-in-a-row counter
 			int count = 0;
 			for (int i = 0; i < pieces.length; i++) {
-				// if there is no piece, there can be no pieces above it either
-				// so there is no reason to continue checking this column
-				if (pieces[i][j].getColor() == 'o' || pieces[i][j].getColor() == 'l')
-					break; // VG - added check for lucky cell
 				// if there is a piece in this position, and it is of the color we are
 				// checking for, increase the count
-				else if (pieces[i][j].getColor() == col)
+				if (pieces[i][j].getColor() == col)
 					count++;
 				// otherwise, reset the count
 				else
