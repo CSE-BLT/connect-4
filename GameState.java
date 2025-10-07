@@ -278,4 +278,11 @@ public class GameState {
 	public boolean getGameOver() {
 		return gameOver;
 	}
+
+	//sets the players color to what is sent
+	//if true is sent, then it is reds turn
+	//if false is sent, then it is yellows turn
+	public void setRedPlayer(boolean c) {
+		this.redsTurn = c;
+	}
 }

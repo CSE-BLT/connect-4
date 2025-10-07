@@ -36,6 +36,33 @@ public class Connect4UI {
 		modeSelectPanel.add(multiplayerButton, gbc);
 		modeSelectPanel.add(computerButton, gbc);
 
+		//CB - Creating the frame + label for selecting the player color
+		JPanel colorSelectPanel = new JPanel();
+		colorSelectPanel.setLayout(new BoxLayout(colorSelectPanel, BoxLayout.PAGE_AXIS));
+		JLabel colorJLabel = new JLabel("Which Color?", SwingConstants.CENTER);
+		colorJLabel.setFont(new Font("SansSerif", Font.BOLD, 80));
+		colorJLabel.setAlignmentX(colorJLabel.CENTER_ALIGNMENT);
+		//creating the buttons and a different JPanel for formatting
+		JPanel colors = new JPanel();
+		colors.setLayout(new BoxLayout(colors, BoxLayout.LINE_AXIS));
+		JButton redButton = new JButton("RED");
+		redButton.setFont(new Font("SansSerif", Font.BOLD, 24));
+		redButton.setAlignmentX(redButton.CENTER_ALIGNMENT);
+		JButton yellowButton = new JButton("YELLOW");
+		yellowButton.setFont(new Font("SansSerif", Font.BOLD, 24));
+		yellowButton.setAlignmentX(yellowButton.CENTER_ALIGNMENT);
+		//adding the buttons into a JPanel to orient them side to side
+		colors.add(new Box.Filler(new Dimension(5, 5), new Dimension(500, 5), new Dimension(1000, Short.MAX_VALUE)));
+		colors.add(redButton);
+		colors.add(new Box.Filler(new Dimension(5, 5), new Dimension(1500, 5), new Dimension(1000, Short.MAX_VALUE)));
+		colors.add(yellowButton);
+		colors.add(new Box.Filler(new Dimension(5, 5), new Dimension(500, 5), new Dimension(1000, Short.MAX_VALUE)));
+		//adding the buttons and text into a main JPanel, orienting them based on verticle
+		colorSelectPanel.add(colorJLabel);
+		colorSelectPanel.add(new Box.Filler(new Dimension(5, 50), new Dimension(5, 500), new Dimension(Short.MAX_VALUE, 1000)));
+		colorSelectPanel.add(colors);
+		colorSelectPanel.add(new Box.Filler(new Dimension(5, 50), new Dimension(5, 100), new Dimension(Short.MAX_VALUE, 300)));
+
 		JPanel gamePanel = new JPanel(new BorderLayout());
 		final GameState state = new GameState();
 		final BoardDrawing board = new BoardDrawing(state);
@@ -119,6 +146,20 @@ public class Connect4UI {
 
 		multiplayerButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent event) {
+				cardLayout.show(mainPanel, "COLOR_SELECT");
+			}
+		});
+
+		//color selection buttons (sets player color to whatever was chosen, and goes to the game jpanel)
+		redButton.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent event) {
+				state.setRedPlayer(true);
+				cardLayout.show(mainPanel, "GAME");
+			}
+		});
+		yellowButton.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent event) {
+				state.setRedPlayer(false);
 				cardLayout.show(mainPanel, "GAME");
 			}
 		});
@@ -137,9 +178,11 @@ public class Connect4UI {
 		gamePanel.add(board, BorderLayout.CENTER);
 		gamePanel.add(buttons, BorderLayout.SOUTH);
 
+		//adding different panels onto the main panel grouping
 		mainPanel.add(homeScreenPanel, "HOME");
 		mainPanel.add(modeSelectPanel, "MODE_SELECT");
 		mainPanel.add(gamePanel, "GAME");
+		mainPanel.add(colorSelectPanel, "COLOR_SELECT");
 
 
 		frame.add(mainPanel);
