@@ -11,22 +11,42 @@ public class GameState {
 	private boolean redWins;
 	private boolean yellowWins;
 	private boolean redsTurn;
+	private int difficulty;
+	private int maxLuck;
 
-	// VG - Modified to initialize the Cell array
+	// VG - Modified to initialize the Cell array, created alternate
+	// constructor to create game based on difficulty
 	// starts the game on red's turn
-	public GameState() {
-		pieces = new Cell[7][6];
+	public GameState(int difficulty) {
+		this.difficulty = difficulty;
+		switch (difficulty) {
+		case 0:
+			pieces = new Cell[7][6];
+			maxLuck = 3;
+		case 1:
+			pieces = new Cell[14][12];
+			maxLuck = 7;
+		case 2:
+			pieces = new Cell[21][18];
+			maxLuck = 11;
+		}
+
 		// must initialize each object
 		for (int i = 0; i < pieces.length; i++) {
 			for (int j = 0; j < pieces[i].length; j++) {
 				pieces[i][j] = new Cell();
 			}
 		}
+
 		gameOver = false;
 		redWins = false;
 		yellowWins = false;
 		redsTurn = true;
 		moves = new Stack<>();
+	}
+
+	public GameState() {
+		this(0);
 	}
 
 	// resets the error message and tries to move the next piece into the specified
@@ -54,10 +74,10 @@ public class GameState {
 			}
 			// adds the move to the list of moves
 			moves.push(new Point(row - 1, y));
-			// switches the turns
-			redsTurn = !redsTurn;
 			// checks if the move won the game
 			checkForWin();
+			// switches the turns
+			redsTurn = !redsTurn;
 		}
 	}
 
@@ -108,16 +128,19 @@ public class GameState {
 		gameOver = false;
 		redWins = false;
 		yellowWins = false;
-		// checks for red win
-		if (fourInARow(true)) {
+		// checks for most recent move win
+		if (fourInARow(redsTurn)) {
 			gameOver = true;
-			redWins = true;
+			if (redsTurn)
+				redWins = true;
+			else
+				yellowWins = true;
 		}
-		// checks for yellow win
-		else if (fourInARow(false)) {
-			gameOver = true;
-			yellowWins = true;
-		}
+//		// checks for yellow win
+//		else if (fourInARow(false)) {
+//			gameOver = true;
+//			yellowWins = true;
+//		}
 		// checks if it's a tie
 		else {
 			// if there are no empty spaces in the top row (and no one has won) it's a tie
@@ -237,6 +260,28 @@ public class GameState {
 				}
 			}
 		}
+
+		// VG - check for square
+		// pick the bottom left piece first, then check in clockwise rotation
+		for (int i = 0; i < pieces.length - 1; i++) {
+			for (int j = 0; j < pieces[0].length - 1; j++) {
+				// we have now selected bottom left piece
+				if (pieces[i][j].getColor() == col) {
+					for (int change = 1; change < pieces.length - i - 1; change++) {
+						if (pieces[i][j + change].getColor() == col && pieces[i + change][j + change].getColor() == col
+								&& pieces[i + change][j].getColor() == col) {
+							return true;
+						}
+
+						// if top left piece is open, don't need to check the rest of the column
+						if (pieces[i][j + change].getColor() == 'o') {
+							break;
+						}
+					}
+				}
+			}
+		}
+
 		// if no 4-in-a-row combination was found, return false
 		return false;
 	}
@@ -279,9 +324,9 @@ public class GameState {
 		return gameOver;
 	}
 
-	//sets the players color to what is sent
-	//if true is sent, then it is reds turn
-	//if false is sent, then it is yellows turn
+	// sets the players color to what is sent
+	// if true is sent, then it is reds turn
+	// if false is sent, then it is yellows turn
 	public void setRedPlayer(boolean c) {
 		this.redsTurn = c;
 	}
