@@ -1,156 +1,251 @@
 import java.awt.*;
 import java.awt.geom.*;
+import java.awt.event.*;
 import java.util.ArrayList;
 import javax.swing.*;
 
 public class BoardDrawing extends JComponent {
-	private GameState state;
-	private Rectangle board;
-	private Rectangle textBack;
-	private String stateMessage;
-	private ArrayList<Ellipse2D.Double> holes;
-	final int BOARD_START_X = 182;
-	final int BOARD_START_Y = 75;
-	final int BOARD_WIDTH = 386;
-	final int BOARD_HEIGHT = 340;
-	final int HOLE_DIAMETER = 36;
-	final int HOLE_DISTANCE = 50;
-	final int HOLE_OFFSET = 25;
-	final int HOLE_START_X = BOARD_START_X + HOLE_OFFSET;
-	final int HOLE_START_Y = BOARD_START_Y + BOARD_HEIGHT - HOLE_OFFSET - HOLE_DIAMETER;
+    private GameState state;
+    private String stateMessage;
+    private ArrayList<Ellipse2D.Double> holes;
+    private static final int BOARD_TOP_Y_DEFAULT = 100;
+    private static final int HOLE_DIAMETER = 28;
+    private static final int HOLE_SPACING = 40;
+    private static final int BOARD_PADDING = 20;
+    private int boardX; 
+    private int boardY; 
+    private int hoverColumn = -1; 
 
-	public BoardDrawing(GameState gs) {
-		state = gs;
-		// initializes the board
-		board = new Rectangle(BOARD_START_X, BOARD_START_Y, BOARD_WIDTH, BOARD_HEIGHT);
-		// initializes the gamestate message text back
-		textBack = new Rectangle(BOARD_START_X + (BOARD_WIDTH / 2) - 100, BOARD_START_Y - 50, 200, 40);
-		// initializes the holes in the board
-		holes = new ArrayList<>();
-		for (int i = 0; i < 7; i++) {
-			for (int j = 0; j < 6; j++) {
-				Ellipse2D.Double hole = new Ellipse2D.Double(HOLE_START_X + i * HOLE_DISTANCE,
-						HOLE_START_Y - j * HOLE_DISTANCE, HOLE_DIAMETER, HOLE_DIAMETER);
-				holes.add(hole);
-			}
-		}
-	}
+    public BoardDrawing(GameState gs) {
+        state = gs;
+        holes = new ArrayList<>();
 
-	public void paintComponent(Graphics g) {
-		Graphics2D g2 = (Graphics2D) g;
-		g2.setFont(new Font("TimesRoman", Font.BOLD, 20));
+        //clicks and hover
+        MouseAdapter ma = new MouseAdapter() {
+            public void mouseMoved(MouseEvent e) {
+                int col = computeColumnFromX(e.getX());
+                if (col != hoverColumn) {
+                    hoverColumn = col;
+                    // Only show hover if column is not full
+                    if (!isPlaceableColumn(hoverColumn)) {
+                        hoverColumn = -1;
+                    }
 
-		// draws the board
-		g2.setColor(Color.blue);
-		g2.fill(board);
+                    if (hoverColumn >= 0) {
+                        setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+                    } else {
+                        setCursor(Cursor.getDefaultCursor());
+                    }
+                    repaint();
 
-		// draws the holes
-		g2.setColor(Color.white);
-		for (Ellipse2D.Double hole : holes)
-			g2.fill(hole);
+                }
+            }
 
-		// draws the row labeling
-		g2.setColor(Color.black);
-		for (int i = 0; i < 7; i++) {
-			int w = (int) g2.getFontMetrics().stringWidth(Integer.toString(i + 1));
-			g2.drawString(Integer.toString(i + 1), HOLE_START_X + HOLE_DIAMETER / 2 - w / 2 + i * HOLE_DISTANCE,
-					BOARD_START_Y + BOARD_HEIGHT + 25);
-		}
+            
+            public void mouseExited(MouseEvent e) {
+                hoverColumn = -1;
+                setCursor(Cursor.getDefaultCursor());
+                repaint();
+            }
 
-		// draws the proper game state message
-		if (state.getRedWins()) {
-			g2.setColor(Color.red);
-			g2.fill(textBack);
-			g.setColor(Color.black);
-			stateMessage = "RED WINS!";
-		} else if (state.getYellowWins()) {
-			g2.setColor(Color.yellow);
-			g2.fill(textBack);
-			g.setColor(Color.black);
-			stateMessage = "YELLOW WINS!";
-		} else if (state.getGameOver()) {
-			g2.setColor(Color.black);
-			g2.fill(textBack);
-			g.setColor(Color.white);
-			stateMessage = "IT'S A TIE!";
-		} else if (state.getRedsTurn()) {
-			g2.setColor(Color.lightGray);
-			g2.fill(textBack);
-			g.setColor(Color.red);
-			stateMessage = "Red's Turn";
-		} else {
-			g2.setColor(Color.lightGray);
-			g2.fill(textBack);
-			g.setColor(Color.yellow);
-			stateMessage = "Yellow's Turn";
-		}
-		int stringWidth = (int) g2.getFontMetrics().stringWidth(stateMessage);
-		int strX = BOARD_START_X + (BOARD_WIDTH - stringWidth) / 2;
-		g2.drawString(stateMessage, strX, BOARD_START_Y - 22);
+            
+            public void mousePressed(MouseEvent e) {
+                int col = computeColumnFromX(e.getX());
+                if (col >= 0 && isPlaceableColumn(col) && !state.getGameOver()) {
+                    state.move(col + 1); // GameState.move expects 1-based column
+                    repaint();
+                }
+            }
+        };
 
-		// draws the error message (if there is any)
-		if (state.getError() != null) {
-			g2.setColor(Color.black);
-			g2.drawString("Oops!", 15, 220);
-			g2.drawString(state.getError(), 15, 250);
-		}
+        addMouseMotionListener(ma);
+        addMouseListener(ma);
+    }
 
-		// VG - Changed to adapt to the Cell class and draws lucky coins
-		// draws the pieces
-		for (int i = 0; i < state.getPieces().length; i++) {
-			for (int j = 0; j < state.getPieces()[0].length; j++) {
-				if (state.getPieces()[i][j].getColor() == 'o')
-					;
-				else if (state.getPieces()[i][j].getColor() == 'r') {
-					g2.setColor(Color.red);
-					g2.fill(new Ellipse2D.Double(HOLE_START_X + 2 + i * HOLE_DISTANCE,
-							HOLE_START_Y + 2 - j * HOLE_DISTANCE, HOLE_DIAMETER - 4, HOLE_DIAMETER - 4));
-				} else if (state.getPieces()[i][j].getColor() == 'y') {
-					g2.setColor(Color.yellow);
-					g2.fill(new Ellipse2D.Double(HOLE_START_X + 2 + i * HOLE_DISTANCE,
-							HOLE_START_Y + 2 - j * HOLE_DISTANCE, HOLE_DIAMETER - 4, HOLE_DIAMETER - 4));
-				} else if (state.getPieces()[i][j].getColor() == 'l') {
-					g2.setColor(new Color(64, 224, 208));
-					// NEED TO DO: ADD 4-LEAF CLOVER
-					g2.fill(new Ellipse2D.Double(HOLE_START_X + 2 + i * HOLE_DISTANCE,
-							HOLE_START_Y + 2 - j * HOLE_DISTANCE, HOLE_DIAMETER - 4, HOLE_DIAMETER - 4));
-				}
-			}
-		}
-	}
+    public int getBoardX() {
+        return boardX;
+    }
 
-	// VG - returns the x coordinate of the start of the board
-	public int getBoardStartX() {
-		return BOARD_START_X;
-	}
+    public int getBoardY() {
+        return boardY;
+    }
 
-	// VG - returns the x coordinate of the start of the board
-	public int getBoardStartY() {
-		return BOARD_START_Y;
-	}
+    private int computeColumnFromX(int mouseX) {
+        int cols = state.getPieces().length;
+        int totalWidth = cols * HOLE_SPACING + BOARD_PADDING * 2;
+        int relativeX = mouseX - boardX - BOARD_PADDING;
+        int col = (relativeX + HOLE_SPACING / 2) / HOLE_SPACING; // nearest column
+        if (col < 0 || col >= cols) return -1;
+        return col;
+    }
 
-	// VG - returns board width
-	public int getBoardWidth() {
-		return BOARD_WIDTH;
-	}
+    private boolean isPlaceableColumn(int col) {
+        if (col < 0) return false;
+        Cell[][] pieces = state.getPieces();
+        // top cell index
+        int topIndex = pieces[0].length - 1;
+        return pieces[col][topIndex].getColor() == 'o';
+    }
 
-	// VG - returns board height
-	public int getBoardHeight() {
-		return BOARD_HEIGHT;
-	}
+    
+    public void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        Graphics2D g2 = (Graphics2D) g;
+        g2.setFont(new Font("Segoe UI", Font.BOLD, 20));
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-	// VG - returns hole diameter
-	public int getHoleDiameter() {
-		return HOLE_DIAMETER;
-	}
+        int cols = state.getPieces().length;
+        int rows = state.getPieces()[0].length;
 
-	// VG - returns hole distance
-	public int getHoleDistance() {
-		return HOLE_DISTANCE;
-	}
+        int boardWidth = cols * HOLE_SPACING;
+        int boardHeight = rows * HOLE_SPACING;
+        int totalWidth = boardWidth + BOARD_PADDING * 2;
+        int totalHeight = boardHeight + BOARD_PADDING * 2;
 
-	// VG - returns hole offset
-	public int getHoleOffset() {
-		return HOLE_OFFSET;
-	}
+        boardX = (getWidth() - totalWidth) / 2;
+        boardY = BOARD_TOP_Y_DEFAULT;
+
+        //shadows
+        g2.setColor(new Color(0, 0, 0, 60));
+        g2.fillRoundRect(boardX + 5, boardY + 5, totalWidth, totalHeight, 20, 20);
+
+        //oard background
+        GradientPaint bevel = new GradientPaint(boardX, boardY, new Color(20, 80, 160),
+                                                boardX + totalWidth, boardY + totalHeight, new Color(40, 120, 220));
+        g2.setPaint(bevel);
+        g2.fillRoundRect(boardX, boardY, totalWidth, totalHeight, 20, 20);
+
+        // Inner border
+        g2.setColor(Color.black);
+        g2.setStroke(new BasicStroke(3));
+        g2.drawRoundRect(boardX, boardY, totalWidth, totalHeight, 20, 20);
+
+        // Draw holes with cool shading
+        holes.clear();
+        for (int col = 0; col < cols; col++) {
+            for (int row = 0; row < rows; row++) {
+                int x = boardX + BOARD_PADDING + col * HOLE_SPACING;
+                int y = boardY + BOARD_PADDING + (rows - 1 - row) * HOLE_SPACING;
+
+                Point2D center = new Point2D.Float(x + HOLE_DIAMETER / 2f, y + HOLE_DIAMETER / 2f);
+                float radius = HOLE_DIAMETER / 2f;
+                float[] dist = {0.0f, 1.0f};
+                Color[] colors = {Color.lightGray, Color.white};
+                RadialGradientPaint gradient = new RadialGradientPaint(center, radius, dist, colors);
+
+                g2.setPaint(gradient);
+                Ellipse2D.Double hole = new Ellipse2D.Double(x, y, HOLE_DIAMETER, HOLE_DIAMETER);
+                holes.add(hole);
+                g2.fill(hole);
+            }
+        }
+
+        // Draw pieces with highlight
+        for (int col = 0; col < cols; col++) {
+            for (int row = 0; row < rows; row++) {
+                char color = state.getPieces()[col][row].getColor();
+                if (color == 'o') continue;
+
+                Color baseColor;
+                switch (color) {
+                    case 'r':
+                        baseColor = Color.red;
+                        break;
+                    case 'y':
+                        baseColor = Color.yellow;
+                        break;
+                    default:
+                        baseColor = Color.gray;
+                        break;
+                }
+
+                int x = boardX + BOARD_PADDING + col * HOLE_SPACING + 2;
+                int y = boardY + BOARD_PADDING + (rows - 1 - row) * HOLE_SPACING + 2;
+                int size = HOLE_DIAMETER - 4;
+
+                g2.setColor(baseColor);
+                g2.fillOval(x, y, size, size);
+
+           
+                g2.setColor(new Color(255, 255, 255, 100));
+                Arc2D.Double highlight = new Arc2D.Double(x, y, size, size, 45, 90, Arc2D.OPEN);
+                g2.setStroke(new BasicStroke(2));
+                g2.draw(highlight);
+            }
+        }
+
+        // Game state message
+        String message;
+        Color bgColor;
+        Color textColor;
+
+        if (state.getRedWins()) {
+            message = "RED WINS!";
+            bgColor = Color.red;
+            textColor = Color.black;
+        } else if (state.getYellowWins()) {
+            message = "YELLOW WINS!";
+            bgColor = Color.yellow;
+            textColor = Color.black;
+        } else if (state.getGameOver()) {
+            message = "IT'S A TIE!";
+            bgColor = Color.black;
+            textColor = Color.white;
+        } else if (state.getRedsTurn()) {
+            message = "Red's Turn";
+            bgColor = Color.lightGray;
+            textColor = Color.red;
+        } else {
+            message = "Yellow's Turn";
+            bgColor = Color.lightGray;
+            textColor = Color.yellow;
+        }
+
+        int msgWidth = 200;
+        int msgHeight = 40;
+        int msgX = boardX + (totalWidth - msgWidth) / 2;
+        int msgY = boardY - 90;
+
+        g2.setColor(bgColor);
+        g2.fillRoundRect(msgX, msgY, msgWidth, msgHeight, 10, 10);
+        g2.setColor(textColor);
+        int textWidth = g2.getFontMetrics().stringWidth(message);
+        g2.drawString(message, msgX + (msgWidth - textWidth) / 2, msgY + 27);
+
+        // Error message
+        if (state.getError() != null) {
+            g2.setColor(Color.black);
+            g2.drawString("Oops!", 15, 220);
+            g2.drawString(state.getError(), 15, 250);
+        }
+        // If hovered, draw hover indicator above the board
+        if (hoverColumn >= 0 && !state.getGameOver()) {
+            int hx = boardX + BOARD_PADDING + hoverColumn * HOLE_SPACING + 2;
+            // above the top holes
+            int hy = boardY - HOLE_SPACING + 2; 
+            int size = HOLE_DIAMETER - 4;
+
+            // use current player's color for hover
+            Color hintColor;
+            if (state.getRedsTurn()) {
+                hintColor = new Color(255, 100, 100, 160);
+            } else {
+                hintColor = new Color(255, 255, 100, 160);
+            }
+
+            g2.setColor(hintColor);
+            g2.fillOval(hx, hy, size, size);
+
+            // outline
+            g2.setColor(new Color(0, 0, 0, 90));
+            g2.setStroke(new BasicStroke(2));
+            g2.drawOval(hx, hy, size, size);
+        }
+		// Shows Wins for both players
+        String winStatus = "Red Wins: " + state.getRedWinCount() + " | Yellow Wins: " + state.getYellowWinCount();
+        g2.setColor(Color.darkGray);
+        g2.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+        g2.drawString(winStatus, msgX + 10, msgY + msgHeight + 20);
+
+    }
 }
