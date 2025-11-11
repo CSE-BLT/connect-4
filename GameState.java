@@ -1,301 +1,85 @@
 import java.awt.Point;
+import java.util.Random;
 import java.util.Stack;
+import java.io.*;
 
 public class GameState {
-	// VG - Changed pieces array to an array of cell objects, modified code
-	// referencing it to use Cell methods
-	private Cell[][] pieces; // r=red, y=yellow, l=lucky, o=open
-	private Stack<Point> moves;
-	private String error;
-	private boolean gameOver;
-	private boolean redWins;
-	private boolean yellowWins;
-	private boolean redsTurn;
-	private int difficulty;
-	private int maxLuck;
+		
+    private Cell[][] pieces;
+    private Stack<Point> moves;
+    private String error;
+    private boolean gameOver;
+    private boolean redWins;
+    private boolean yellowWins;
+    private boolean redsTurn;
+    private int difficulty;
+    private int maxLuck;
+    private int xCell = 0;
+    private int yCell = 0;
 
-	// VG - Modified to initialize the Cell array, created alternate
-	// constructor to create game based on difficulty
-	// starts the game on red's turn
-	public GameState(int difficulty) {
-		this.difficulty = difficulty;
-		switch (difficulty) {
-		case 0:
-			pieces = new Cell[7][6];
-			maxLuck = 3;
-		case 1:
-			pieces = new Cell[14][12];
-			maxLuck = 7;
-		case 2:
-			pieces = new Cell[21][18];
-			maxLuck = 11;
-		}
+    private int redWinCount = 0;
+    private int yellowWinCount = 0;
 
-		// must initialize each object
-		for (int i = 0; i < pieces.length; i++) {
-			for (int j = 0; j < pieces[i].length; j++) {
-				pieces[i][j] = new Cell();
-			}
-		}
+    private Point luckyCoin = null;
+    private boolean luckyActive = false;
 
-		gameOver = false;
-		redWins = false;
-		yellowWins = false;
-		redsTurn = true;
-		moves = new Stack<>();
-	}
+    private boolean computerMode = false;
+    private ComputerAI ai = null;
 
-	public GameState() {
-		this(0);
-	}
+    //
+    //
+    //******************	Constructors	******************
+    //
+    //
+    public GameState(int difficulty) {
+        this.difficulty = difficulty;
+        switch (difficulty) {
+    case 0:
+        xCell = 7;
+        yCell = 6;
+        maxLuck = 3;
+        break;
+    case 1:
+        xCell = 14;
+        yCell = 12;
+        maxLuck = 7;
+        break;
+    case 2:
+        xCell = 21;
+        yCell = 18;
+        maxLuck = 11;
+        break;
+}
 
-	// resets the error message and tries to move the next piece into the specified
-	// row
-	// if the move is invalid, sets the proper error message
-	public void move(int row) {
-		error = null;
-		// can't make a move if the game is over
-		if (gameOver)
-			setErrorMessage();
-		// can't make a move if the specified row is full
-		else if (pieces[row - 1][5].getColor() != 'o')
-			setErrorMessage();
-		// finds the next open space in the specified row
-		else {
-			int y = 0;
-			while (pieces[row - 1][y].getColor() != 'o') {
-				y++;
-			}
-			// sets the piece to true or false depending on whose turn it is
-			if (redsTurn) {
-				pieces[row - 1][y].becomeRed();
-			} else {
-				pieces[row - 1][y].becomeYellow();
-			}
-			// adds the move to the list of moves
-			moves.push(new Point(row - 1, y));
-			// checks if the move won the game
-			checkForWin();
-			// switches the turns
-			redsTurn = !redsTurn;
-		}
-	}
+        pieces = new Cell[xCell][yCell];
+        for (int i = 0; i < xCell; i++) {
+            for (int j = 0; j < yCell; j++) {
+                pieces[i][j] = new Cell();
+            }
+        }
+        gameOver = false;
+        redWins = false;
+        yellowWins = false;
+        redsTurn = true;
+        moves = new Stack<>();
+    }
 
-	// resets the error message, undoes the last move, removing the last piece and
-	// switches back the turns accordingly
-	// if there are no moves to undo, sets the proper error message
-	public void undo() {
-		error = null;
-		// can't undo if it is the first move
-		if (moves.empty())
-			setErrorMessage();
-		else {
-			// removes the last move from the list of moves
-			Point lastMove = moves.pop();
-			// removes the last move from the board
-			pieces[(int) lastMove.getX()][(int) lastMove.getY()].undo();
-			// switches back the turns
-			redsTurn = !redsTurn;
-			// resets the game over booleans if the previous move had won the game
-			if (gameOver) {
-				gameOver = false;
-				redWins = false;
-				yellowWins = false;
-			}
-		}
-	}
-
-	// VG - Modified to initialize the new Cell[][] array
-	// resets the board to its initial state
-	public void restart() {
-		pieces = new Cell[7][6];
-		// must initialize each object
-		for (int i = 0; i < pieces.length; i++) {
-			for (int j = 0; j < pieces[i].length; j++) {
-				pieces[i][j] = new Cell();
-			}
-		}
-		gameOver = false;
-		redWins = false;
-		yellowWins = false;
-		redsTurn = true;
-		moves.clear();
-		error = null;
-	}
-
-	// checks for a win, and sets the game winning booleans accordingly
-	private void checkForWin() {
-		gameOver = false;
-		redWins = false;
-		yellowWins = false;
-		// checks for most recent move win
-		if (fourInARow(redsTurn)) {
-			gameOver = true;
-			if (redsTurn)
-				redWins = true;
-			else
-				yellowWins = true;
-		}
-//		// checks for yellow win
-//		else if (fourInARow(false)) {
-//			gameOver = true;
-//			yellowWins = true;
-//		}
-		// checks if it's a tie
-		else {
-			// if there are no empty spaces in the top row (and no one has won) it's a tie
-			for (int i = 0; i < pieces.length; i++) {
-				if (pieces[i][pieces[0].length - 1].getColor() == 'o')
-					break;
-				else if (i == pieces.length - 1)
-					gameOver = true;
-			}
-		}
-
-	}
-
-	// checks the board for all possible 4 in a row combinations of the specified
-	// color
-	// true checks for red, false checks for yellow
-	private boolean fourInARow(boolean color) {
-		char col; // VG - Color of who's turn it is, needed due to presence of lucky coins
-		if (color) {
-			col = 'r';
-		} else {
-			col = 'y';
-		}
-		// vertical
-		// runs through each column, from bottom to top
-		for (int i = 0; i < pieces.length; i++) {
-			// initializes a 4-in-a-row counter
-			int count = 0;
-			for (int j = 0; j < pieces[0].length; j++) {
-				// if there is no piece, there can be no pieces above it either
-				// so there is no reason to continue checking this column
-				if (pieces[i][j].getColor() == 'o' || pieces[i][j].getColor() == 'l')
-					break; // VG - added check for lucky cell
-				// if there is a piece in this position, and it is of the color we are
-				// checking for, increase the count
-				else if (pieces[i][j].getColor() == col)
-					count++;
-				// otherwise, reset the count
-				else
-					count = 0;
-				// if the count is 4, then we have found 4 in a row and can return true
-				if (count == 4) {
-					return true;
-				}
-			}
-		}
-		// horizontal
-		// runs through each row, from left to right
-		for (int j = 0; j < pieces[0].length; j++) {
-			// initializes a 4-in-a-row counter
-			int count = 0;
-			for (int i = 0; i < pieces.length; i++) {
-				// if there is a piece in this position, and it is of the color we are
-				// checking for, increase the count
-				if (pieces[i][j].getColor() == col)
-					count++;
-				// otherwise, reset the count
-				else
-					count = 0;
-				// if the count is 4, then we have found 4 in a row and can return true
-				if (count == 4) {
-					return true;
-				}
-				// if there are less spots left in this diagonal than are needed to complete
-				// a four in a row, there is no need to continue checking this row
-				if (4 - (pieces.length) - 1 - i > count)
-					break;
-			}
-		}
-		// diagonal ( / )
-		// runs through each diagonal, from bottom-left to top-right
-		for (int i = 3; i >= -2; i--) {
-			// initializes a 4-in-a-row counter
-			int count = 0;
-			for (int j = 0; (i + j) < pieces.length && j < pieces[0].length; j++) {
-				if (i + j >= 0) {
-					// if there is a piece in this position, and it is of the color we are
-					// checking for, increase the count
-					if (pieces[i + j][j].getColor() != col)
-						count = 0;
-					// otherwise, reset the count
-					else
-						count++;
-					// if the count is 4, then we have found 4 in a row and can return true
-					if (count == 4) {
-						return true;
-					}
-					// if there are less spots left in this diagonal than are needed to complete
-					// a four in a row, there is no need to continue checking this diagonal
-					if (4 - (pieces[0].length) - 1 - i > count)
-						break;
-				}
-			}
-		}
-		// diagonal ( \ )
-		// runs through each diagonal, from bottom-right to top-left
-		for (int i = 3; i < pieces.length + 2; i++) {
-			// initializes a 4-in-a-row counter
-			int count = 0;
-			for (int j = 0; (i - j) >= 0 && j < pieces[0].length; j++) {
-				if (i - j < pieces.length) {
-					// if there is a piece in this position, and it is of the color we are
-					// checking for, increase the count
-					if (pieces[i - j][j].getColor() != col)
-						count = 0;
-					// otherwise, reset the count
-					else
-						count++;
-					// if the count is 4, then we have found 4 in a row and can return true
-					if (count == 4) {
-						return true;
-					}
-					// if there are less spots left in this diagonal than are needed to complete
-					// a four in a row, there is no need to continue checking this diagonal
-					if (4 - (pieces[0].length) - 1 - i > count)
-						break;
-				}
-			}
-		}
-
-		// VG - check for square
-		// pick the bottom left piece first, then check in clockwise rotation
-		for (int i = 0; i < pieces.length - 1; i++) {
-			for (int j = 0; j < pieces[0].length - 1; j++) {
-				// we have now selected bottom left piece
-				if (pieces[i][j].getColor() == col) {
-					for (int change = 1; change < pieces.length - i - 1; change++) {
-						if (pieces[i][j + change].getColor() == col && pieces[i + change][j + change].getColor() == col
-								&& pieces[i + change][j].getColor() == col) {
-							return true;
-						}
-
-						// if top left piece is open, don't need to check the rest of the column
-						if (pieces[i][j + change].getColor() == 'o') {
-							break;
-						}
-					}
-				}
-			}
-		}
-
-		// if no 4-in-a-row combination was found, return false
-		return false;
-	}
-
-	// sets the proper error message after an invalid move is made
-	private void setErrorMessage() {
-		if (gameOver)
-			error = "The game is over.";
-		else if (moves.empty())
-			error = "No moves to undo.";
-		else
-			error = "That row is full.";
-	}
-
+    public GameState(int difficulty, boolean vsComputer) {
+        this(difficulty);
+        computerMode = vsComputer;
+        if (vsComputer) {
+            ai = new ComputerAI(this, difficulty);
+        }
+    }
+    public GameState() {
+        this(0);
+    }
+    
+    //
+    //
+    //******************	Getter and Setter Methods	******************
+    //
+    //
 	public Cell[][] getPieces() {
 		return pieces;
 	}
@@ -323,6 +107,180 @@ public class GameState {
 	public boolean getGameOver() {
 		return gameOver;
 	}
+	public int getRedWinCount() {
+		return redWinCount; 
+		}
+	public int getYellowWinCount() 
+	{ return yellowWinCount;
+	}
+	public ComputerAI getAI() {
+	    return ai;
+	}
+
+
+    //
+    //
+    //******************	Game Logic	******************
+    //
+    //
+    public void move(int col) {
+        error = null;
+        if (gameOver) {
+            setErrorMessage();
+            return;
+        }
+
+        int y = 0;
+        while (y < yCell && pieces[col - 1][y].getColor() != 'o') {
+            y++;
+        }
+
+        if (y == yCell) {
+            error = "That column is full.";
+            return;
+        }
+
+        if (redsTurn) {
+            pieces[col - 1][y].becomeRed();
+        } else {
+            pieces[col - 1][y].becomeYellow();
+        }
+
+        moves.push(new Point(col - 1, y));
+        checkForWin();
+        redsTurn = !redsTurn;
+
+ 
+
+        // Computers Move
+        if (computerMode && !redsTurn && !gameOver) {
+            int aiCol = ai.chooseMove();
+            move(aiCol + 1);
+        }
+    }
+
+
+
+	
+    public void undo() {
+        error = null;
+        if (moves.empty()) {
+            setErrorMessage();
+        } else {
+            Point lastMove = moves.pop();
+            pieces[lastMove.x][lastMove.y].undo();
+            redsTurn = !redsTurn;
+            if (gameOver) {
+                gameOver = false;
+                redWins = false;
+                yellowWins = false;
+            }
+        }
+    }
+
+    public void restart() {
+        pieces = new Cell[xCell][yCell];
+        for (int i = 0; i < xCell; i++) {
+            for (int j = 0; j < yCell; j++) {
+                pieces[i][j] = new Cell();
+            }
+        }
+        gameOver = false;
+        redWins = false;
+        yellowWins = false;
+        redsTurn = true;
+        moves.clear();
+        error = null;
+        luckyCoin = null;
+        luckyActive = false;
+    }
+
+    private void checkForWin() {
+        gameOver = false;
+        redWins = false;
+        yellowWins = false;
+
+        if (fourInARow(redsTurn)) {
+            gameOver = true;
+            if (redsTurn) {
+                redWins = true;
+                redWinCount++;
+            } else {
+                yellowWins = true;
+                yellowWinCount++;
+            }
+        } else if (fourInARow(false)) {
+            gameOver = true;
+            yellowWins = true;
+            yellowWinCount++;
+        } else {
+            for (int i = 0; i < pieces.length; i++) {
+                if (pieces[i][pieces[0].length - 1].getColor() == 'o') return;
+            }
+            gameOver = true;
+        }
+    }
+
+    private boolean fourInARow(boolean color) {
+        char col = color ? 'r' : 'y';
+        int rows = pieces.length;
+        int cols = pieces[0].length;
+
+        for (int x = 0; x < rows; x++) {
+            int count = 0;
+            for (int y = 0; y < cols; y++) {
+                count = (pieces[x][y].getColor() == col) ? count + 1 : 0;
+                if (count == 4) return true;
+            }
+        }
+
+        for (int y = 0; y < cols; y++) {
+            int count = 0;
+            for (int x = 0; x < rows; x++) {
+                count = (pieces[x][y].getColor() == col) ? count + 1 : 0;
+                if (count == 4) return true;
+            }
+        }
+
+        for (int x = 0; x <= rows - 4; x++) {
+            for (int y = 0; y <= cols - 4; y++) {
+                boolean match = true;
+                for (int d = 0; d < 4; d++) {
+                    if (pieces[x + d][y + d].getColor() != col) {
+                        match = false;
+                        break;
+                    }
+                }
+                if (match) return true;
+            }
+        }
+
+        for (int x = 0; x <= rows - 4; x++) {
+            for (int y = 3; y < cols; y++) {
+                boolean match = true;
+                for (int d = 0; d < 4; d++) {
+                    if (pieces[x + d][y - d].getColor() != col) {
+                        match = false;
+                        break;
+                    }
+                }
+                if (match) return true;
+            }
+        }
+
+        return false;
+    }
+
+
+	// sets the proper error message after an invalid move is made
+	private void setErrorMessage() {
+		if (gameOver)
+			error = "The game is over.";
+		else if (moves.empty())
+			error = "No moves to undo.";
+		else
+			error = "That row is full.";
+	}
 
 	// sets the players color to what is sent
 	// if true is sent, then it is reds turn
@@ -330,4 +288,77 @@ public class GameState {
 	public void setRedPlayer(boolean c) {
 		this.redsTurn = c;
 	}
+	
+	
+	//Author @Gabriel Holmes
+	//Saves the game to the file
+	public void saveToTextFile(String filename) {
+	    try (PrintWriter writer = new PrintWriter(new FileWriter(filename))) {
+	        writer.println(difficulty);
+	        writer.println(redsTurn);
+	        writer.println(gameOver);
+	        writer.println(redWins);
+	        writer.println(yellowWins);
+	        writer.println(redWinCount);
+	        writer.println(yellowWinCount);
+
+	        writer.println(moves.size());
+
+	        for (Point p : moves) {
+	            writer.println(p.x + "," + p.y);
+	        }
+
+	        for (int i = 0; i < xCell; i++) {
+	            for (int j = 0; j < yCell; j++) {
+	                writer.print(pieces[i][j].getColor());
+	            }
+	            writer.println();
+	        }
+	        System.out.println("Game saved successfully");
+	    } catch (IOException e) {
+	        System.err.println("Error saving game: " + e.getMessage());
+	    }
+	}
+	//Author @Gabriel Holmes
+	//If there is a saved game in the save file, this reloads the save
+	public static GameState loadFromTextFile(String filename) {
+	    try (BufferedReader reader = new BufferedReader(new FileReader(filename))) {
+	        int difficulty = Integer.parseInt(reader.readLine());
+	        GameState gs = new GameState(difficulty);
+
+	        gs.redsTurn = Boolean.parseBoolean(reader.readLine());
+	        gs.gameOver = Boolean.parseBoolean(reader.readLine());
+	        gs.redWins = Boolean.parseBoolean(reader.readLine());
+	        gs.yellowWins = Boolean.parseBoolean(reader.readLine());
+	        gs.redWinCount = Integer.parseInt(reader.readLine());
+	        gs.yellowWinCount = Integer.parseInt(reader.readLine());
+
+
+	        int moveCount = Integer.parseInt(reader.readLine());
+	        gs.moves.clear();
+	        for (int i = 0; i < moveCount; i++) {
+	            String[] parts = reader.readLine().split(",");
+	            gs.moves.push(new Point(Integer.parseInt(parts[0]), Integer.parseInt(parts[1])));
+	        }
+
+	        for (int i = 0; i < gs.xCell; i++) {
+	            String line = reader.readLine();
+	            for (int j = 0; j < gs.yCell; j++) {
+	                char c = line.charAt(j);
+	                switch (c) {
+	                    case 'r' -> gs.pieces[i][j].becomeRed();
+	                    case 'y' -> gs.pieces[i][j].becomeYellow();
+	                    case 'l' -> gs.pieces[i][j].becomeLucky();
+	                    case 'o' -> gs.pieces[i][j].becomeOpen();
+	                }
+	            }
+	        }
+
+	        return gs;
+	    } catch (IOException | NumberFormatException e) {
+	        System.err.println("Error loading game: " + e.getMessage());
+	        return null;
+	    }
+	}
+
 }
