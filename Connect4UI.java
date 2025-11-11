@@ -1,162 +1,226 @@
+// Author - Gabriel Holmes
+//This is an Updated Connect4UI that is a more polished and clean game with easy to 
+//use buttons, interactions, and overall supports all the UI actions we need.
+
 import java.awt.*;
 import java.awt.event.*;
+import java.io.File;
 import javax.swing.*;
 
 public class Connect4UI {
+
+	private static int gameDifficulty;
+	private static GameState state;
+	private static BoardDrawing board;
+	private static JPanel buttons = new JPanel();
+	private static JPanel gamePanel = new JPanel(new BorderLayout());
+	private static Font buttonFont = new Font("Segoe UI", Font.PLAIN, 24);
+	private static CardLayout cardLayout = new CardLayout();
+	private static JPanel mainPanel = new JPanel(cardLayout);
+
 	public static void main(String[] args) {
+
+		// Some fonts 
+		Font titleFont = new Font("Segoe UI", Font.BOLD, 72);
+		Font largeLabelFont = new Font("Segoe UI", Font.BOLD, 48);
+
+		// Open Game
 		JFrame frame = new JFrame("CONNECT 4");
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-		final CardLayout cardLayout = new CardLayout();
-		final JPanel mainPanel = new JPanel(cardLayout);
-		JPanel homeScreenPanel = new JPanel(new BorderLayout(0, 50));
+		// Home Screen Screen Builder
+		JPanel homeScreenPanel = new JPanel(new BorderLayout(0, 30));
+		homeScreenPanel.setBackground(new Color(245, 245, 245));
+
 		JLabel titleLabel = new JLabel("Connect 4", SwingConstants.CENTER);
-		titleLabel.setFont(new Font("Serif", Font.BOLD, 96));
+		titleLabel.setFont(titleFont);
+		titleLabel.setForeground(new Color(60, 60, 60));
 		homeScreenPanel.add(titleLabel, BorderLayout.CENTER);
 
-		JPanel playButtonWrapper = new JPanel();
-		JButton playButton = new JButton("Play");
-		playButton.setFont(new Font("SansSerif", Font.BOLD, 30));
-		playButtonWrapper.add(playButton);
-		homeScreenPanel.add(playButtonWrapper, BorderLayout.SOUTH);
+		JButton playButton = specialButton("Play", buttonFont);
+		JButton textButton = specialButton("Play Text-Based", buttonFont);
+		JPanel buttonWrapper = new JPanel();
+		buttonWrapper.setBackground(new Color(245, 245, 245));
+		buttonWrapper.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 10));
+		buttonWrapper.add(playButton);
+		buttonWrapper.add(textButton);
+		homeScreenPanel.add(buttonWrapper, BorderLayout.SOUTH);
 
+		// Mode Select Screen Builder
 		JPanel modeSelectPanel = new JPanel(new GridBagLayout());
+		modeSelectPanel.setBackground(new Color(250, 250, 250));
 		GridBagConstraints gbc = new GridBagConstraints();
 		gbc.gridwidth = GridBagConstraints.REMAINDER;
 		gbc.fill = GridBagConstraints.HORIZONTAL;
-		gbc.insets = new Insets(10, 10, 10, 10); 
-
-		JButton multiplayerButton = new JButton("Multiplayer");
-		multiplayerButton.setFont(new Font("SansSerif", Font.BOLD, 24));
-
-		JButton computerButton = new JButton("Play Against Computer");
-		computerButton.setFont(new Font("SansSerif", Font.BOLD, 24));
-		computerButton.setEnabled(false); 
+		gbc.insets = new Insets(20, 40, 20, 40);
+		JButton multiplayerButton = specialButton("Multiplayer", buttonFont);
+		JButton computerButton = specialButton("Play Against Computer", buttonFont);
+		JButton loadButton = specialButton("Load Saved Game", buttonFont);
+		File saveFile = new File("connect4_save.txt");
+		if (!saveFile.exists()) {
+			loadButton.setEnabled(false);
+		}
 
 		modeSelectPanel.add(multiplayerButton, gbc);
 		modeSelectPanel.add(computerButton, gbc);
+		modeSelectPanel.add(loadButton, gbc);
 
-		//CB - Creating the frame + label for selecting the player color
+		// Difficulty Select Screen Builder
+		JPanel difficultyPanel = new JPanel(new GridBagLayout());
+		difficultyPanel.setBackground(new Color(240, 240, 240));
+		GridBagConstraints gbcDiff = new GridBagConstraints();
+		gbcDiff.gridwidth = GridBagConstraints.REMAINDER;
+		gbcDiff.fill = GridBagConstraints.HORIZONTAL;
+		gbcDiff.insets = new Insets(20, 40, 20, 40);
+		JLabel difficultyLabel = new JLabel("Select Difficulty", SwingConstants.CENTER);
+		difficultyLabel.setFont(largeLabelFont);
+		difficultyLabel.setForeground(new Color(50, 50, 50));
+		difficultyPanel.add(difficultyLabel, gbcDiff);
+		JButton beginnerButton = specialButton("Beginner", buttonFont);
+		JButton intermediateButton = specialButton("Intermediate", buttonFont);
+		JButton expertButton = specialButton("Expert", buttonFont);
+		difficultyPanel.add(beginnerButton, gbcDiff);
+		difficultyPanel.add(intermediateButton, gbcDiff);
+		difficultyPanel.add(expertButton, gbcDiff);
+
+		// Color Select Screen Builder
 		JPanel colorSelectPanel = new JPanel();
-		colorSelectPanel.setLayout(new BoxLayout(colorSelectPanel, BoxLayout.PAGE_AXIS));
-		JLabel colorJLabel = new JLabel("Which Color?", SwingConstants.CENTER);
-		colorJLabel.setFont(new Font("SansSerif", Font.BOLD, 80));
-		colorJLabel.setAlignmentX(colorJLabel.CENTER_ALIGNMENT);
-		//creating the buttons and a different JPanel for formatting
-		JPanel colors = new JPanel();
-		colors.setLayout(new BoxLayout(colors, BoxLayout.LINE_AXIS));
+		colorSelectPanel.setLayout(new BoxLayout(colorSelectPanel, BoxLayout.Y_AXIS));
+		colorSelectPanel.setBackground(new Color(240, 240, 240));
+		JLabel colorJLabel = new JLabel("Choose Your Color", SwingConstants.CENTER);
+		colorJLabel.setFont(largeLabelFont);
+		colorJLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+		colorJLabel.setForeground(new Color(50, 50, 50));
+		JPanel colors = new JPanel(new FlowLayout(FlowLayout.CENTER, 40, 20));
+		colors.setBackground(new Color(240, 240, 240));
 		JButton redButton = new JButton("RED");
-		redButton.setFont(new Font("SansSerif", Font.BOLD, 24));
-		redButton.setAlignmentX(redButton.CENTER_ALIGNMENT);
+		redButton.setFont(buttonFont);
+		redButton.setFocusPainted(false);
+		redButton.setBackground(new Color(255, 128, 128));
+		redButton.setForeground(new Color(40, 40, 40));
+		redButton.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+		redButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
 		JButton yellowButton = new JButton("YELLOW");
-		yellowButton.setFont(new Font("SansSerif", Font.BOLD, 24));
-		yellowButton.setAlignmentX(yellowButton.CENTER_ALIGNMENT);
-		//adding the buttons into a JPanel to orient them side to side
-		colors.add(new Box.Filler(new Dimension(5, 5), new Dimension(500, 5), new Dimension(1000, Short.MAX_VALUE)));
+		yellowButton.setFont(buttonFont);
+		yellowButton.setFocusPainted(false);
+		yellowButton.setBackground(new Color(255, 255, 51));
+		yellowButton.setForeground(new Color(40, 40, 40));
+		yellowButton.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+		yellowButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
 		colors.add(redButton);
-		colors.add(new Box.Filler(new Dimension(5, 5), new Dimension(1500, 5), new Dimension(1000, Short.MAX_VALUE)));
 		colors.add(yellowButton);
-		colors.add(new Box.Filler(new Dimension(5, 5), new Dimension(500, 5), new Dimension(1000, Short.MAX_VALUE)));
-		//adding the buttons and text into a main JPanel, orienting them based on verticle
+		colorSelectPanel.add(Box.createVerticalStrut(40));
 		colorSelectPanel.add(colorJLabel);
-		colorSelectPanel.add(new Box.Filler(new Dimension(5, 50), new Dimension(5, 500), new Dimension(Short.MAX_VALUE, 1000)));
+		colorSelectPanel.add(Box.createVerticalStrut(30));
 		colorSelectPanel.add(colors);
-		colorSelectPanel.add(new Box.Filler(new Dimension(5, 50), new Dimension(5, 100), new Dimension(Short.MAX_VALUE, 300)));
+		colorSelectPanel.add(Box.createVerticalStrut(40));
 
-		JPanel gamePanel = new JPanel(new BorderLayout());
-		final GameState state = new GameState();
-		final BoardDrawing board = new BoardDrawing(state);
+		// Game Panel
+		gamePanel.add(buttons, BorderLayout.SOUTH);
 
-		JButton button1 = new JButton("1");
-		button1.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent event) {
-				state.move(1);
-				board.repaint();
-			}
-		});
-
-		JButton button2 = new JButton("2");
-		button2.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent event) {
-				state.move(2);
-				board.repaint();
-			}
-		});
-
-		JButton button3 = new JButton("3");
-		button3.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent event) {
-				state.move(3);
-				board.repaint();
-			}
-		});
-
-		JButton button4 = new JButton("4");
-		button4.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent event) {
-				state.move(4);
-				board.repaint();
-			}
-		});
-
-		JButton button5 = new JButton("5");
-		button5.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent event) {
-				state.move(5);
-				board.repaint();
-			}
-		});
-
-		JButton button6 = new JButton("6");
-		button6.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent event) {
-				state.move(6);
-				board.repaint();
-			}
-		});
-
-		JButton button7 = new JButton("7");
-		button7.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent event) {
-				state.move(7);
-				board.repaint();
-			}
-		});
-
-		JButton buttonUndo = new JButton("Undo");
-		buttonUndo.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent event) {
-				state.undo();
-				board.repaint();
-			}
-		});
-
-		JButton buttonRestart = new JButton("Restart");
-		buttonRestart.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent event) {
-				state.restart();
-				board.repaint();
-			}
-		});
+		// Button Actions
 		playButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent event) {
 				cardLayout.show(mainPanel, "MODE_SELECT");
 			}
 		});
 
+		textButton.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent event) {
+				cardLayout.show(mainPanel, "TEXT_TERMINAL");
+			}
+		});
+
+		// Play multiplayer vs play against a computer buttons
 		multiplayerButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent event) {
+				gameDifficulty = 0;
+				state = new GameState(gameDifficulty);
+				board = new BoardDrawing(state);
+
+				setupGameButtons();
 				cardLayout.show(mainPanel, "COLOR_SELECT");
 			}
 		});
 
-		//color selection buttons (sets player color to whatever was chosen, and goes to the game jpanel)
+		computerButton.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent event) {
+				cardLayout.show(mainPanel, "DIFFICULTY_SELECT");
+			}
+		});
+
+		// Game save button
+		loadButton.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent event) {
+				GameState loaded = GameState.loadFromTextFile("connect4_save.txt");
+				if (loaded != null) {
+					state = loaded;
+					board = new BoardDrawing(state);
+					setupGameButtons();
+					cardLayout.show(mainPanel, "GAME");
+				} else {
+					JOptionPane.showMessageDialog(null, "No saved game found or failed to load.");
+				}
+			}
+		});
+
+		// All 3 difficulty Buttons
+		beginnerButton.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent event) {
+				gameDifficulty = 0;
+				state = new GameState(gameDifficulty, true); 
+				board = new BoardDrawing(state);
+				int cols = state.getPieces().length;
+				int rows = state.getPieces()[0].length;
+				int width = 200 + cols * 50;
+				int height = 200 + rows * 50;
+				frame.setSize(Math.max(width, 750), Math.max(height, 550));
+
+				setupGameButtons();
+				cardLayout.show(mainPanel, "GAME");
+			}
+		});
+
+		intermediateButton.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent event) {
+				gameDifficulty = 1;
+				state = new GameState(gameDifficulty, true); 
+				board = new BoardDrawing(state);
+				int cols = state.getPieces().length;
+				int rows = state.getPieces()[0].length;
+				int width = 200 + cols * 50;
+				int height = 200 + rows * 50;
+				frame.setSize(Math.max(width, 750), Math.max(height, 550));
+
+				setupGameButtons();
+				cardLayout.show(mainPanel, "GAME");
+			}
+		});
+
+		expertButton.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent event) {
+				gameDifficulty = 2;
+				state = new GameState(gameDifficulty, true); 
+				board = new BoardDrawing(state);
+				int cols = state.getPieces().length;
+				int rows = state.getPieces()[0].length;
+				int width = 200 + cols * 40;
+				int height = 200 + rows * 40;
+				frame.setSize(Math.max(width, 750), Math.max(height, 550));
+
+				setupGameButtons();
+				cardLayout.show(mainPanel, "GAME");
+			}
+		});
+
+		// Choose Color Buttons
 		redButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent event) {
 				state.setRedPlayer(true);
 				cardLayout.show(mainPanel, "GAME");
 			}
 		});
+
 		yellowButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent event) {
 				state.setRedPlayer(false);
@@ -164,29 +228,89 @@ public class Connect4UI {
 			}
 		});
 
-		JPanel buttons = new JPanel();
-		buttons.add(button1);
-		buttons.add(button2);
-		buttons.add(button3);
-		buttons.add(button4);
-		buttons.add(button5);
-		buttons.add(button6);
-		buttons.add(button7);
-		buttons.add(buttonUndo);
-		buttons.add(buttonRestart);
-
-		gamePanel.add(board, BorderLayout.CENTER);
-		gamePanel.add(buttons, BorderLayout.SOUTH);
-
-		//adding different panels onto the main panel grouping
+		// Add panels to main
 		mainPanel.add(homeScreenPanel, "HOME");
 		mainPanel.add(modeSelectPanel, "MODE_SELECT");
-		mainPanel.add(gamePanel, "GAME");
+		mainPanel.add(difficultyPanel, "DIFFICULTY_SELECT");
 		mainPanel.add(colorSelectPanel, "COLOR_SELECT");
-
+		mainPanel.add(gamePanel, "GAME");
+		
+		Connect4TextUI terminal = new Connect4TextUI(cardLayout, mainPanel);
+		mainPanel.add(terminal, "TEXT_TERMINAL");
 
 		frame.add(mainPanel);
 		frame.setSize(750, 550);
 		frame.setVisible(true);
+	}
+
+	// This method now dynamically builds the game buttons
+	// it used to just make each button 1-7, but this adapts with the difficulty.
+	private static void setupGameButtons() {
+	    buttons.removeAll();
+
+	    JButton buttonUndo = specialButton("Undo", buttonFont);
+	    buttonUndo.addActionListener(e -> {
+	        state.undo();
+	        board.repaint();
+	    });
+
+	    JButton buttonRestart = specialButton("Restart", buttonFont);
+	    buttonRestart.addActionListener(e -> {
+	        state.restart();
+	        board.repaint();
+	    });
+
+	    JButton buttonSave = specialButton("Save & Exit", buttonFont);
+	    buttonSave.addActionListener(e -> {
+	        state.saveToTextFile("connect4_save.txt");
+	        System.exit(0);
+	    });
+
+	    
+	    // ************* TO BE IMPLEMENTED: LUCKY COIN ********************
+	 // ************* TO BE IMPLEMENTED: LUCKY COIN ********************
+	 // ************* TO BE IMPLEMENTED: LUCKY COIN ********************
+	 // ************* TO BE IMPLEMENTED: LUCKY COIN  ********************
+	    
+//	    JButton buttonAcceptLucky = specialButton("Accept Lucky Coin", buttonFont);
+//	    buttonAcceptLucky.addActionListener(e -> {
+//	        if (state.acceptLuckyCoin()) {
+//	            board.repaint();
+//	        }
+//	    });
+//
+//	    JButton buttonRejectLucky = specialButton("Reject Lucky Coin", buttonFont);
+//	    buttonRejectLucky.addActionListener(e -> {
+//	        state.rejectLuckyCoin();
+//	        board.repaint();
+//	    });
+
+	    buttons.add(buttonUndo);
+	    buttons.add(buttonRestart);
+	    buttons.add(buttonSave);
+//	    buttons.add(buttonAcceptLucky);
+//	    buttons.add(buttonRejectLucky);
+
+	    buttons.revalidate();
+	    buttons.repaint();
+
+	    gamePanel.removeAll();
+	    gamePanel.add(board, BorderLayout.CENTER);
+	    gamePanel.add(buttons, BorderLayout.SOUTH);
+	    gamePanel.revalidate();
+	    gamePanel.repaint();
+	}
+
+	
+	//my cool button
+	private static JButton specialButton(String text, Font font) {
+		JButton button = new JButton(text);
+		button.setFont(font);
+		button.setFocusPainted(false);
+		button.setBackground(new Color(115, 153, 255));
+		button.setForeground(new Color(40, 40, 40));
+		button.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+		button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+		return button;
 	}
 }
