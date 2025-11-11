@@ -1,3 +1,6 @@
+//Author - Gabriel Holmes
+// Computer Logic to simulate a Connect 4 Player
+
 import java.awt.Point;
 import java.util.Random;
 
@@ -44,3 +47,4 @@ public class ComputerAI {
         return beginnerMove(); // Temporary fallback
     }
 }
+
