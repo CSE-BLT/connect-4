@@ -24,8 +24,6 @@ public class Connect4TextUI extends JPanel {
         printIntro();
         promptMode();
     }
-
-
     private void setupComponents() {
         display = new JTextArea();
         display.setEditable(false);
@@ -93,10 +91,7 @@ public class Connect4TextUI extends JPanel {
                 	display.append("It's Yellow's turn.\n");
                     display.setCaretPosition(display.getDocument().getLength());
         		}
- 
     }
-
-
     private void printBoard() {
         Cell[][] board = state.getPieces();
         for (int row = board[0].length - 1; row >= 0; row--) {
@@ -108,7 +103,6 @@ public class Connect4TextUI extends JPanel {
         }
         display.setCaretPosition(display.getDocument().getLength());
     }
-
     private void handleGameInput(String line) {
         if (line.equals("undo")) {
             state.undo();
@@ -183,7 +177,6 @@ public class Connect4TextUI extends JPanel {
             }
 
         } else if (setupStep == 1) {
-            // Difficulty selection for computer mode
             if (line.equals("0") || line.equals("1") || line.equals("2")) {
                 int diff = Integer.parseInt(line);
                 state = new GameState(diff, true);
@@ -196,7 +189,7 @@ public class Connect4TextUI extends JPanel {
             }
 
         } else if (setupStep == 3) {
-            // Color selection for multiplayer
+        
             if (line.equals("r") || line.equals("y")) {
                 boolean redIsFirst = line.equals("r");
                 state = new GameState(0); // Multiplayer mode
@@ -209,7 +202,6 @@ public class Connect4TextUI extends JPanel {
             }
 
         } else if (setupStep == 4) {
-            // Gameplay
             handleGameInput(line);
         }
     }
@@ -217,3 +209,4 @@ public class Connect4TextUI extends JPanel {
  
    
 }
+
