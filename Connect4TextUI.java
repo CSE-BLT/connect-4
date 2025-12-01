@@ -24,6 +24,7 @@ public class Connect4TextUI extends JPanel {
         printIntro();
         promptMode();
     }
+
     private void setupComponents() {
         display = new JTextArea();
         display.setEditable(false);
@@ -78,20 +79,21 @@ public class Connect4TextUI extends JPanel {
 
     private void promptMove() {
         displayTurn();
-        display.append("Enter column number (1 to " + state.getPieces().length + "), or 'undo', 'restart', 'save':\n");
+        display.append("Enter column number (1 to " + state.getPieces().length + "), or 'undo', 'restart', 'save', 'exit':\n");
         display.setCaretPosition(display.getDocument().getLength());
     }
 
     private void displayTurn() {
         boolean current = state.getRedsTurn();
         if (current == true) {
-        	display.append("It's Red's turn.\n");
+            display.append("It's Red's turn.\n");
             display.setCaretPosition(display.getDocument().getLength());
-        		} else {
-                	display.append("It's Yellow's turn.\n");
-                    display.setCaretPosition(display.getDocument().getLength());
-        		}
+        } else {
+            display.append("It's Yellow's turn.\n");
+            display.setCaretPosition(display.getDocument().getLength());
+        }
     }
+
     private void printBoard() {
         Cell[][] board = state.getPieces();
         for (int row = board[0].length - 1; row >= 0; row--) {
@@ -103,6 +105,7 @@ public class Connect4TextUI extends JPanel {
         }
         display.setCaretPosition(display.getDocument().getLength());
     }
+
     private void handleGameInput(String line) {
         if (line.equals("undo")) {
             state.undo();
@@ -116,6 +119,16 @@ public class Connect4TextUI extends JPanel {
             state.saveToTextFile(saveFile.getName());
             display.append("Game saved.\n");
             promptMove();
+        } else if (line.equals("exit")) {
+            // Reset the internal state so the game is ready if they come back
+            display.setText("");
+            setupStep = 0;
+            printIntro();
+            promptMode();
+            
+            // Switch back to the main menu
+            // CHECK THIS STRING: Make sure "MainMenu" matches your main class configuration
+            parentLayout.show(parentPanel, "MainMenu");
         } else {
             try {
                 int col = Integer.parseInt(line);
@@ -139,11 +152,14 @@ public class Connect4TextUI extends JPanel {
             } catch (NumberFormatException e) {
                 display.append("Invalid input. Enter a column number or command.\n");
             }
+            
+            // Only prompt for move if game is not over
             if (!state.getGameOver()) {
                 promptMove();
             }
         }
     }
+
     private void setup(String line) {
         if (setupStep == 0) {
             // Mode selection
@@ -189,7 +205,6 @@ public class Connect4TextUI extends JPanel {
             }
 
         } else if (setupStep == 3) {
-        
             if (line.equals("r") || line.equals("y")) {
                 boolean redIsFirst = line.equals("r");
                 state = new GameState(0); // Multiplayer mode
@@ -205,8 +220,4 @@ public class Connect4TextUI extends JPanel {
             handleGameInput(line);
         }
     }
-
- 
-   
 }
-
