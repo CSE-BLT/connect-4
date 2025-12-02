@@ -322,6 +322,7 @@ public class GameState {
 	public void saveToTextFile(String filename) {
 	    try (PrintWriter writer = new PrintWriter(new FileWriter(filename))) {
 	        writer.println(difficulty);
+	        writer.println(computerMode);
 	        writer.println(redsTurn);
 	        writer.println(gameOver);
 	        writer.println(redWins);
@@ -351,7 +352,8 @@ public class GameState {
 	public static GameState loadFromTextFile(String filename) {
 	    try (BufferedReader reader = new BufferedReader(new FileReader(filename))) {
 	        int difficulty = Integer.parseInt(reader.readLine());
-	        GameState gs = new GameState(difficulty);
+	        boolean computerMode = Boolean.parseBoolean(reader.readLine());
+	        GameState gs = new GameState(difficulty, computerMode);
 
 	        gs.redsTurn = Boolean.parseBoolean(reader.readLine());
 	        gs.gameOver = Boolean.parseBoolean(reader.readLine());
