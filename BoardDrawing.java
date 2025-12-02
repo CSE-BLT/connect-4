@@ -105,11 +105,11 @@ public class BoardDrawing extends JComponent {
         boardX = (getWidth() - totalWidth) / 2;
         boardY = BOARD_TOP_Y_DEFAULT;
 
-        //shadows
+        // Drop shadow
         g2.setColor(new Color(0, 0, 0, 60));
         g2.fillRoundRect(boardX + 5, boardY + 5, totalWidth, totalHeight, 20, 20);
 
-        //oard background
+        // Beveled board background
         GradientPaint bevel = new GradientPaint(boardX, boardY, new Color(20, 80, 160),
                                                 boardX + totalWidth, boardY + totalHeight, new Color(40, 120, 220));
         g2.setPaint(bevel);
@@ -139,8 +139,7 @@ public class BoardDrawing extends JComponent {
                 g2.fill(hole);
             }
         }
-
-        // Draw pieces with highlight
+     // Draw pieces with highlight
         for (int col = 0; col < cols; col++) {
             for (int row = 0; row < rows; row++) {
                 char color = state.getPieces()[col][row].getColor();
@@ -154,6 +153,9 @@ public class BoardDrawing extends JComponent {
                     case 'y':
                         baseColor = Color.yellow;
                         break;
+                    case 't': // <-- NEW turquoise coin
+                        baseColor = new Color(64, 224, 208); // turquoise
+                        break;
                     default:
                         baseColor = Color.gray;
                         break;
@@ -163,14 +165,47 @@ public class BoardDrawing extends JComponent {
                 int y = boardY + BOARD_PADDING + (rows - 1 - row) * HOLE_SPACING + 2;
                 int size = HOLE_DIAMETER - 4;
 
+                // Fill base circle
                 g2.setColor(baseColor);
                 g2.fillOval(x, y, size, size);
 
-           
+                // Highlight arc
                 g2.setColor(new Color(255, 255, 255, 100));
                 Arc2D.Double highlight = new Arc2D.Double(x, y, size, size, 45, 90, Arc2D.OPEN);
                 g2.setStroke(new BasicStroke(2));
                 g2.draw(highlight);
+
+                if (color == 't') {
+                    g2.setColor(Color.black);
+
+                    int cx = x + size / 2;
+                    int cy = y + size / 2;
+
+                    // Clover leaf size and offset
+                    int leafW = size / 4;
+                    int leafH = size / 4;
+                    int offset = size / 6;
+
+                    // Draw 4 heart-shaped leaves using arcs and ovals
+                    g2.fillOval(cx - offset - leafW / 2, cy - offset - leafH / 2, leafW, leafH); // top-left
+                    g2.fillOval(cx + offset - leafW / 2, cy - offset - leafH / 2, leafW, leafH); // top-right
+                    g2.fillOval(cx - offset - leafW / 2, cy + offset - leafH / 2, leafW, leafH); // bottom-left
+                    g2.fillOval(cx + offset - leafW / 2, cy + offset - leafH / 2, leafW, leafH); // bottom-right
+
+                    // Center connector
+                    int centerSize = size / 6;
+                    g2.fillOval(cx - centerSize / 2, cy - centerSize / 2, centerSize, centerSize);
+
+                    // Curved stem
+                    int stemW = size / 10;
+                    int stemH = size / 3;
+                    int stemX = cx - stemW / 2;
+                    int stemY = cy + offset + leafH / 2;
+
+                    g2.fillRoundRect(stemX, stemY, stemW, stemH, stemW, stemW);
+                }
+
+             
             }
         }
 
@@ -241,7 +276,7 @@ public class BoardDrawing extends JComponent {
             g2.setStroke(new BasicStroke(2));
             g2.drawOval(hx, hy, size, size);
         }
-		// Shows Wins for both players
+
         String winStatus = "Red Wins: " + state.getRedWinCount() + " | Yellow Wins: " + state.getYellowWinCount();
         g2.setColor(Color.darkGray);
         g2.setFont(new Font("Segoe UI", Font.PLAIN, 16));
