@@ -23,7 +23,7 @@ public class GameState {
     private Point luckyCoin = null;
     private boolean luckyActive = false;
 
-    private boolean computerMode = false;
+    public boolean computerMode = false;
     private ComputerAI ai = null;
 
     //

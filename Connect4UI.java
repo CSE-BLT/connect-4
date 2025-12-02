@@ -251,6 +251,8 @@ public class Connect4UI {
 	    JButton buttonUndo = specialButton("Undo", buttonFont);
 	    buttonUndo.addActionListener(e -> {
 	        state.undo();
+			if(state.computerMode)
+				state.undo();
 	        board.repaint();
 	    });
 
