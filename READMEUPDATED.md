@@ -1,10 +1,10 @@
-# Connect 4: Java Edition (with Advanced AI)
+# Connect 4: Java Edition
 
 A robust, object-oriented implementation of the classic Connect 4 strategy game built in Java. This project features a polished Swing GUI, a text-based terminal fallback, state persistence (save/load), and a custom "Square Win" rule that adds a new layer of strategic depth.
 
-## 📋 Project Overview (MVP Terms)
+## 📋 Project Overview 
 
-This project represents a **Minimum Viable Product (MVP)** for a modernized Connect 4 engine. It distinguishes itself from standard implementations through three core pillars:
+This project represents a **Minimum Viable Product ** for a modernized Connect 4 engine. It distinguishes itself from standard implementations through three core pillars:
 
 1.  **Hybrid Win System (The Value Prop):**
     * We retained the classic "4-in-a-row" logic but introduced a distinct **"Square Win" mechanic**. A square of any size (2x2, 3x3, etc.) where all four corners match is a win. This disrupts standard strategies and prevents the game from being a solved puzzle.
