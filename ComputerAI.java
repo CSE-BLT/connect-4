@@ -1,11 +1,13 @@
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Random;
 
 public class ComputerAI {
 	private GameState state;
 	private int difficulty;
 	private Random rand = new Random();
+	private int numLucky;
 
 	private static final char AI_COLOR = 'y';
 	private static final char HUMAN_COLOR = 'r';
@@ -14,9 +16,20 @@ public class ComputerAI {
 	public ComputerAI(GameState state, int difficulty) {
 		this.state = state;
 		this.difficulty = difficulty;
+		
+		switch (difficulty) {
+		case 0:
+			numLucky = 3;
+		case 1:
+			numLucky = 7;
+		case 2:
+			numLucky = 11;
+		}
 	}
+
 	// chooses to either place or do a blocking move
-	// Blocking move only occurs when the user has 3 in a row, the ai will knowingly block their winning move
+	// Blocking move only occurs when the user has 3 in a row, the ai will knowingly
+	// block their winning move
 	public int chooseMove() {
 		int winningMove = findWinningMove(state.getPieces(), AI_COLOR);
 		if (winningMove != -1)
@@ -35,6 +48,7 @@ public class ComputerAI {
 		}
 		return beginnerMove();
 	}
+
 	// Looks for valid move and a move that will win the game
 	private int findWinningMove(Cell[][] board, char color) {
 		ArrayList<Integer> validMoves = getValidMoves(board);
@@ -59,7 +73,8 @@ public class ComputerAI {
 		}
 		return -1;
 	}
-	// Beginner moves 
+
+	// Beginner moves
 	private int beginnerMove() {
 		ArrayList<Integer> validMoves = getValidMoves(state.getPieces());
 		if (validMoves.isEmpty())
@@ -86,12 +101,17 @@ public class ComputerAI {
 		Cell[][] simulationBoard = copyBoard(board);
 		return minimax(simulationBoard, depth, Integer.MIN_VALUE, Integer.MAX_VALUE, true)[0];
 	}
+
 	/**
-	* @param alpha The best score the Maximizer (AI) has found so far along the path
-	* @param beta The best score the Minimizer (User) has found so far along the path
-	* @param maximizingPlayer True if it's the AI's turn to move, False if User's turn
-	* @return int[] -> Index 0 is the Best Column, Index 1 is the Score of that move
-	*/
+	 * @param alpha            The best score the Maximizer (AI) has found so far
+	 *                         along the path
+	 * @param beta             The best score the Minimizer (User) has found so far
+	 *                         along the path
+	 * @param maximizingPlayer True if it's the AI's turn to move, False if User's
+	 *                         turn
+	 * @return int[] -> Index 0 is the Best Column, Index 1 is the Score of that
+	 *         move
+	 */
 	private int[] minimax(Cell[][] board, int depth, int alpha, int beta, boolean maximizingPlayer) {
 		ArrayList<Integer> validMoves = getValidMoves(board);
 
@@ -328,6 +348,23 @@ public class ComputerAI {
 		}
 		return copy;
 	}
+
+	private HashSet<Integer> luckyIndexes = new HashSet<Integer>();
+
+	private void setLucky() {
+		while (luckyIndexes.size() != numLuck) {
+			int index = (int) Math.random() * (state.getPieces().length * state.getPieces()[].length);
+			luckyIndexes.add(index);
+		}
+	}
+
+	public void checkLucky(int moveNum) {
+	    if (luckyIndexes.contains(moveNum)) {
+	    	doLucky();
+	    }
+	}
+	
+	private void doLucky() {
+		// TODO: MAKE LUCKY
+	}
 }
-
-
