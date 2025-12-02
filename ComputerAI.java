@@ -86,7 +86,12 @@ public class ComputerAI {
 		Cell[][] simulationBoard = copyBoard(board);
 		return minimax(simulationBoard, depth, Integer.MIN_VALUE, Integer.MAX_VALUE, true)[0];
 	}
-
+	/**
+	* @param alpha The best score the Maximizer (AI) has found so far along the path
+	* @param beta The best score the Minimizer (User) has found so far along the path
+	* @param maximizingPlayer True if it's the AI's turn to move, False if User's turn
+	* @return int[] -> Index 0 is the Best Column, Index 1 is the Score of that move
+	*/
 	private int[] minimax(Cell[][] board, int depth, int alpha, int beta, boolean maximizingPlayer) {
 		ArrayList<Integer> validMoves = getValidMoves(board);
 
@@ -324,4 +329,5 @@ public class ComputerAI {
 		return copy;
 	}
 }
+
 
