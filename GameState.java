@@ -200,20 +200,20 @@ public class GameState {
         redWins = false;
         yellowWins = false;
 
-        if (fourInARow(redsTurn)) {
+        // Check if Red won by 4-in-a-row OR by Square
+        if (fourInARow(true) || checkForSquare(true)) {
             gameOver = true;
-            if (redsTurn) {
-                redWins = true;
-                redWinCount++;
-            } else {
-                yellowWins = true;
-                yellowWinCount++;
-            }
-        } else if (fourInARow(false)) {
+            redWins = true;
+            redWinCount++;
+        } 
+        // Check if Yellow won by 4-in-a-row OR by Square
+        else if (fourInARow(false) || checkForSquare(false)) {
             gameOver = true;
             yellowWins = true;
             yellowWinCount++;
-        } else {
+        } 
+        else {
+            // Check for Draw (Full Board)
             for (int i = 0; i < pieces.length; i++) {
                 if (pieces[i][pieces[0].length - 1].getColor() == 'o') return;
             }
@@ -268,6 +268,33 @@ public class GameState {
             }
         }
 
+        return false;
+    }
+    
+ // Checks for a square of any size where all 4 corners are the same color
+    private boolean checkForSquare(boolean color) {
+        char targetColor = color ? 'r' : 'y';
+        int width = pieces.length;      // xCell (Columns)
+        int height = pieces[0].length;  // yCell (Rows)
+
+        // Iterate through every cell acting as the "Bottom-Left" corner
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                
+                // If the starting corner matches the player's color
+                if (pieces[x][y].getColor() == targetColor) {
+                    for (int size = 1; x + size < width && y + size < height; size++) {
+                        boolean corner2 = pieces[x + size][y].getColor() == targetColor;
+                        boolean corner3 = pieces[x][y + size].getColor() == targetColor;
+                        boolean corner4 = pieces[x + size][y + size].getColor() == targetColor;
+                        // If all corners match, it's a win
+                        if (corner2 && corner3 && corner4) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
         return false;
     }
 
