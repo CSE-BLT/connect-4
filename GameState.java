@@ -69,6 +69,7 @@ public class GameState {
         computerMode = vsComputer;
         if (vsComputer) {
             ai = new ComputerAI(this, difficulty);
+			ai.setLucky();
         }
     }
     public GameState() {
