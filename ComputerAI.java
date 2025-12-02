@@ -15,7 +15,8 @@ public class ComputerAI {
 		this.state = state;
 		this.difficulty = difficulty;
 	}
-
+	// chooses to either place or do a blocking move
+	// Blocking move only occurs when the user has 3 in a row, the ai will knowingly block their winning move
 	public int chooseMove() {
 		int winningMove = findWinningMove(state.getPieces(), AI_COLOR);
 		if (winningMove != -1)
@@ -23,7 +24,7 @@ public class ComputerAI {
 		int blockingMove = findWinningMove(state.getPieces(), HUMAN_COLOR);
 		if (blockingMove != -1)
 			return blockingMove;
-
+		// Switches based on what the user sets
 		switch (difficulty) {
 		case 0:
 			return beginnerMove();
@@ -34,7 +35,7 @@ public class ComputerAI {
 		}
 		return beginnerMove();
 	}
-
+	// Looks for valid move and a move that will win the game
 	private int findWinningMove(Cell[][] board, char color) {
 		ArrayList<Integer> validMoves = getValidMoves(board);
 
@@ -58,7 +59,7 @@ public class ComputerAI {
 		}
 		return -1;
 	}
-
+	// Beginner moves 
 	private int beginnerMove() {
 		ArrayList<Integer> validMoves = getValidMoves(state.getPieces());
 		if (validMoves.isEmpty())
@@ -323,3 +324,4 @@ public class ComputerAI {
 		return copy;
 	}
 }
+
