@@ -174,7 +174,9 @@ public class GameState {
                     }
                     pieces[lucky1][luckyY].becomeLucky();
                     
-                    board.repaint();
+                    if(board != null) {
+                        board.repaint();
+                    }
 
                     //Custom pane that pops up!
                     Object[] options = {"Yes", "No"};
@@ -214,7 +216,9 @@ public class GameState {
                     }
                     pieces[lucky2][luckyY].becomeLucky();
 
-                    board.repaint();
+                    if(board != null) {
+                        board.repaint();
+                    }
 
                     //Custom pane that pops up!
                     Object[] options = {"Yes", "No"};
