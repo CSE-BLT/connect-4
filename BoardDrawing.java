@@ -16,7 +16,10 @@ public class BoardDrawing extends JComponent {
     private int boardY; 
     private int hoverColumn = -1; 
 
+    private BoardDrawing b;
+
     public BoardDrawing(GameState gs) {
+        b=this;
         state = gs;
         holes = new ArrayList<>();
 
@@ -52,7 +55,7 @@ public class BoardDrawing extends JComponent {
             public void mousePressed(MouseEvent e) {
                 int col = computeColumnFromX(e.getX());
                 if (col >= 0 && isPlaceableColumn(col) && !state.getGameOver()) {
-                    state.move(col + 1); // GameState.move expects 1-based column
+                    state.move(col + 1, b); // GameState.move expects 1-based column
                     repaint();
                 }
             }

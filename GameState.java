@@ -1,6 +1,9 @@
 import java.awt.Point;
 import java.util.Random;
 import java.util.Stack;
+
+import javax.swing.JOptionPane;
+
 import java.io.*;
 
 public class GameState {
@@ -22,7 +25,11 @@ public class GameState {
 
     private Point luckyCoin = null;
     private boolean luckyActive = false;
+    private BoardDrawing board;
+    private Stack<Point> luckyMoves;
 
+    private boolean player1Turn = true;
+    private boolean player1Red;
     public boolean computerMode = false;
     private ComputerAI ai = null;
 
@@ -61,7 +68,10 @@ public class GameState {
         redWins = false;
         yellowWins = false;
         redsTurn = true;
+        player1Red = true;
+
         moves = new Stack<>();
+        luckyMoves = new Stack<>();
     }
 
     public GameState(int difficulty, boolean vsComputer) {
@@ -124,7 +134,8 @@ public class GameState {
     //******************	Game Logic	******************
     //
     //
-    public void move(int col) {
+    public void move(int col, BoardDrawing board) {
+        this.board = board;
         error = null;
         if (gameOver) {
             setErrorMessage();
@@ -147,16 +158,102 @@ public class GameState {
             pieces[col - 1][y].becomeYellow();
         }
 
+
         moves.push(new Point(col - 1, y));
         checkForWin();
-        redsTurn = !redsTurn;
 
- 
+        //If the game isnt over, we check for lucky coins
+        if(!gameOver) {
+            if(player1Turn && computerMode) {
+                //if the lucky coin was on the players turn
+                int lucky1 = ai.checkLucky(moves.size()-1);
+                if(lucky1 > -1) {
+                    int luckyY = 0;
+                    while (luckyY < yCell && pieces[lucky1][luckyY].getColor() != 'o') {
+                        luckyY++;
+                    }
+                    pieces[lucky1][luckyY].becomeLucky();
+                    
+                    board.repaint();
+
+                    //Custom pane that pops up!
+                    Object[] options = {"Yes", "No"};
+                    int n = JOptionPane.showOptionDialog(null, 
+                        "Would you like to accept the Lucky Coin?", 
+                        "A Lucky Coin Has Appeared!!!",
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane.QUESTION_MESSAGE,
+                        null,
+                        options,
+                        options[0]);
+                    
+                    //If accepted, make the lucky coin the player's color
+                    if(n == 0) {
+                        if (player1Red) {
+                            pieces[lucky1][luckyY].becomeRed();
+                        } else {
+                            pieces[lucky1][luckyY].becomeYellow();
+                        }
+
+                        moves.push(new Point(lucky1, luckyY));
+                        luckyMoves.push(new Point(lucky1, luckyY));
+                    } else {
+                        pieces[lucky1][luckyY].becomeOpen();
+                    }
+                    if(board != null) {
+                        board.repaint();
+                    }
+                }
+
+                //if the lucky coin was on the ai's last turn
+                int lucky2 = ai.checkLucky(moves.size());
+                if(lucky2 > -1) {
+                    int luckyY = 0;
+                    while (luckyY < yCell && pieces[lucky2][luckyY].getColor() != 'o') {
+                        luckyY++;
+                    }
+                    pieces[lucky2][luckyY].becomeLucky();
+
+                    board.repaint();
+
+                    //Custom pane that pops up!
+                    Object[] options = {"Yes", "No"};
+                    int n = JOptionPane.showOptionDialog(null, 
+                        "Would you like to accept the Lucky Coin?", 
+                        "A Lucky Coin Has Appeared!!!",
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane.QUESTION_MESSAGE,
+                        null,
+                        options,
+                        options[0]);
+                    
+                    //If accepted, make the lucky coin the player's color
+                    if(n == 0) {
+                        if (player1Red) {
+                            pieces[lucky2][luckyY].becomeRed();
+                        } else {
+                            pieces[lucky2][luckyY].becomeYellow();
+                        }
+                        moves.push(new Point(lucky2, luckyY));
+                        luckyMoves.push(new Point(lucky2, luckyY));
+                    } else {
+                        pieces[lucky2][luckyY].becomeOpen();
+                    }
+
+                    if(board != null) {
+                        board.repaint();
+                    }
+                }
+            }
+
+            redsTurn = !redsTurn;
+            player1Turn = !player1Turn; //Keeping track of the players turn, mainly for lucky coins and AI turns
+        }
 
         // Computers Move
         if (computerMode && !redsTurn && !gameOver) {
             int aiCol = ai.chooseMove();
-            move(aiCol + 1);
+            move(aiCol + 1, board);
         }
     }
 
@@ -167,14 +264,44 @@ public class GameState {
         error = null;
         if (moves.empty()) {
             setErrorMessage();
-        } else {
+            if(player1Turn && computerMode && gameOver) {
+                player1Turn = !player1Turn;
+                return;
+            }
+
+
             Point lastMove = moves.pop();
+            if(luckyMoves.size() >0) {
+                Point luckyMove = luckyMoves.pop();
+                boolean noMore = false;
+
+                while(lastMove.x == luckyMove.x && lastMove.y == luckyMove.y) {
+                    pieces[lastMove.x][lastMove.y].becomeOpen();
+                    lastMove = moves.pop();
+
+                    if(luckyMoves.size()>0) {
+                        luckyMove = luckyMoves.pop();
+                    }
+                    else {
+                        noMore = true;
+                    }
+                }
+
+                if(!noMore) {
+                    luckyMoves.push(luckyMove);
+                }
+            }  
+            
+
             pieces[lastMove.x][lastMove.y].undo();
-            redsTurn = !redsTurn;
+
             if (gameOver) {
                 gameOver = false;
                 redWins = false;
                 yellowWins = false;
+            } else {
+                redsTurn = !redsTurn;
+                player1Turn = !player1Turn;
             }
         }
     }

@@ -135,7 +135,7 @@ public class Connect4TextUI extends JPanel {
                 if (col < 1 || col > state.getPieces().length) {
                     display.append("Invalid column. Try again.\n");
                 } else {
-                    state.move(col);
+                    state.move(col, null);
                     printBoard();
                     if (state.getError() != null) {
                         display.append("Error: " + state.getError() + "\n");

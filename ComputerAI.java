@@ -20,10 +20,13 @@ public class ComputerAI {
 		switch (difficulty) {
 		case 0:
 			numLucky = 3;
+			break;
 		case 1:
 			numLucky = 7;
+			break;
 		case 2:
 			numLucky = 11;
+			break;
 		}
 	}
 
@@ -352,20 +355,30 @@ public class ComputerAI {
 	private HashSet<Integer> luckyIndexes = new HashSet<Integer>();
 
 	public void setLucky() {
-		while (luckyIndexes.size() != numLuck) {
-			int index = (int) Math.random() * (state.getPieces().length * state.getPieces()[].length);
+		while (luckyIndexes.size() != numLucky) {
+			int index = (int) (Math.random() * (state.getPieces().length * state.getPieces()[0].length)); //error here...
 			luckyIndexes.add(index);
 		}
 	}
 
-	public void checkLucky(int moveNum) {
+	
+	public int checkLucky(int moveNum) {
 	    if (luckyIndexes.contains(moveNum)) {
-	    	doLucky();
+			return doLucky();
 	    }
+
+		return -1;
 	}
 	
-	private void doLucky() {
-		// TODO: MAKE LUCKY
+	private int doLucky() {
+		int chance = (int) (Math.random() * 100);
+
+		if(chance > 50)
+			return expertMove();
+		else if (chance > 30)
+			return intermediateMove();
+		else 
+			return beginnerMove();
 	}
 }
 
