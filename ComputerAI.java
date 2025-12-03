@@ -351,7 +351,7 @@ public class ComputerAI {
 
 	private HashSet<Integer> luckyIndexes = new HashSet<Integer>();
 
-	private void setLucky() {
+	public void setLucky() {
 		while (luckyIndexes.size() != numLuck) {
 			int index = (int) Math.random() * (state.getPieces().length * state.getPieces()[].length);
 			luckyIndexes.add(index);
@@ -368,3 +368,4 @@ public class ComputerAI {
 		// TODO: MAKE LUCKY
 	}
 }
+
