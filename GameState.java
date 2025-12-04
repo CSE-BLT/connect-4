@@ -3,6 +3,7 @@ import java.util.Random;
 import java.util.Stack;
 
 import javax.swing.JOptionPane;
+import javax.swing.JTextArea;
 
 import java.io.*;
 
@@ -26,7 +27,10 @@ public class GameState {
     private Point luckyCoin = null;
     private boolean luckyActive = false;
     private BoardDrawing board;
+    private JTextArea text;
     private Stack<Point> luckyMoves;
+    private Stack<Point> possibleLuckyMoves;
+    private boolean foundLucky;
 
     private boolean player1Turn = true;
     private boolean player1Red;
@@ -72,6 +76,7 @@ public class GameState {
 
         moves = new Stack<>();
         luckyMoves = new Stack<>();
+        possibleLuckyMoves = new Stack<>();
     }
 
     public GameState(int difficulty, boolean vsComputer) {
@@ -127,6 +132,9 @@ public class GameState {
 	public ComputerAI getAI() {
 	    return ai;
 	}
+    public boolean findLuck() {
+        return foundLucky;
+    }
 
 
     //
@@ -134,8 +142,9 @@ public class GameState {
     //******************	Game Logic	******************
     //
     //
-    public void move(int col, BoardDrawing board) {
+    public void move(int col, BoardDrawing board, JTextArea j) {
         this.board = board;
+        this.text = j;
         error = null;
         if (gameOver) {
             setErrorMessage();
@@ -173,37 +182,41 @@ public class GameState {
                         luckyY++;
                     }
                     pieces[lucky1][luckyY].becomeLucky();
+                    possibleLuckyMoves.push(new Point(lucky1, luckyY));
                     
+                    int yesNo = -1;
                     if(board != null) {
                         board.repaint();
-                    }
 
-                    //Custom pane that pops up!
-                    Object[] options = {"Yes", "No"};
-                    int n = JOptionPane.showOptionDialog(null, 
-                        "Would you like to accept the Lucky Coin?", 
-                        "A Lucky Coin Has Appeared!!!",
-                        JOptionPane.YES_NO_OPTION,
-                        JOptionPane.QUESTION_MESSAGE,
-                        null,
-                        options,
-                        options[0]);
-                    
-                    //If accepted, make the lucky coin the player's color
-                    if(n == 0) {
-                        if (player1Red) {
-                            pieces[lucky1][luckyY].becomeRed();
+                        //Custom pane that pops up!
+                        Object[] options = {"Yes", "No"};
+                        yesNo = JOptionPane.showOptionDialog(null, 
+                            "Would you like to accept the Lucky Coin?", 
+                            "A Lucky Coin Has Appeared!!!",
+                            JOptionPane.YES_NO_OPTION,
+                            JOptionPane.QUESTION_MESSAGE,
+                            null,
+                            options,
+                            options[0]);
+                        
+                        //If accepted, make the lucky coin the player's color
+                        if(yesNo == 0) {
+                            if (player1Red) {
+                                pieces[lucky1][luckyY].becomeRed();
+                            } else {
+                                pieces[lucky1][luckyY].becomeYellow();
+                            }
+
+                            moves.push(new Point(lucky1, luckyY));
+                            luckyMoves.push(new Point(lucky1, luckyY));
                         } else {
-                            pieces[lucky1][luckyY].becomeYellow();
+                            pieces[lucky1][luckyY].becomeOpen();
                         }
-
-                        moves.push(new Point(lucky1, luckyY));
-                        luckyMoves.push(new Point(lucky1, luckyY));
-                    } else {
-                        pieces[lucky1][luckyY].becomeOpen();
-                    }
-                    if(board != null) {
+                    
                         board.repaint();
+                    }
+                    else {
+                        foundLucky = true;
                     }
                 }
 
@@ -215,37 +228,39 @@ public class GameState {
                         luckyY++;
                     }
                     pieces[lucky2][luckyY].becomeLucky();
+                    possibleLuckyMoves.push(new Point(lucky2, luckyY));
 
+                    int yesNo = -1;
                     if(board != null) {
                         board.repaint();
-                    }
-
-                    //Custom pane that pops up!
-                    Object[] options = {"Yes", "No"};
-                    int n = JOptionPane.showOptionDialog(null, 
-                        "Would you like to accept the Lucky Coin?", 
-                        "A Lucky Coin Has Appeared!!!",
-                        JOptionPane.YES_NO_OPTION,
-                        JOptionPane.QUESTION_MESSAGE,
-                        null,
-                        options,
-                        options[0]);
-                    
-                    //If accepted, make the lucky coin the player's color
-                    if(n == 0) {
-                        if (player1Red) {
-                            pieces[lucky2][luckyY].becomeRed();
+                        //Custom pane that pops up!
+                        Object[] options = {"Yes", "No"};
+                        yesNo = JOptionPane.showOptionDialog(null, 
+                            "Would you like to accept the Lucky Coin?", 
+                            "A Lucky Coin Has Appeared!!!",
+                            JOptionPane.YES_NO_OPTION,
+                            JOptionPane.QUESTION_MESSAGE,
+                            null,
+                            options,
+                            options[0]);
+                        
+                        //If accepted, make the lucky coin the player's color
+                        if(yesNo == 0) {
+                            if (player1Red) {
+                                pieces[lucky2][luckyY].becomeRed();
+                            } else {
+                                pieces[lucky2][luckyY].becomeYellow();
+                            }
+                            moves.push(new Point(lucky2, luckyY));
+                            luckyMoves.push(new Point(lucky2, luckyY));
                         } else {
-                            pieces[lucky2][luckyY].becomeYellow();
+                            pieces[lucky2][luckyY].becomeOpen();
                         }
-                        moves.push(new Point(lucky2, luckyY));
-                        luckyMoves.push(new Point(lucky2, luckyY));
-                    } else {
-                        pieces[lucky2][luckyY].becomeOpen();
-                    }
 
-                    if(board != null) {
                         board.repaint();
+                    }
+                    else {
+                        foundLucky = true;
                     }
                 }
             }
@@ -257,11 +272,44 @@ public class GameState {
         // Computers Move
         if (computerMode && !redsTurn && !gameOver) {
             int aiCol = ai.chooseMove();
-            move(aiCol + 1, board);
+            move(aiCol + 1, board, text);
         }
     }
 
+    public void setLucky(){
+        Point lucky = possibleLuckyMoves.pop();
+        if (player1Red) {
+            pieces[lucky.x][lucky.y].becomeRed();
+        } else {
+            pieces[lucky.x][lucky.y].becomeYellow();
+        }
+        moves.push(lucky);
+        luckyMoves.push(lucky);
 
+        if(possibleLuckyMoves.size() == 0) {
+            foundLucky = false;
+        }
+    }
+
+    public void rejectLucky() {
+        Point lucky = possibleLuckyMoves.pop();
+        pieces[lucky.x][lucky.y].becomeOpen();
+
+        if(possibleLuckyMoves.size() == 0) {
+            foundLucky = false;
+        }
+    }
+
+    private void printBoard() {
+        for (int row = pieces[0].length - 1; row >= 0; row--) {
+            for (int col = 0; col < pieces.length; col++) {
+                char c = pieces[col][row].getColor();
+                text.append("[" + c + "]");
+            }
+            text.append("\n");
+        }
+        text.setCaretPosition(text.getDocument().getLength());
+    }
 
 	
     public void undo() {

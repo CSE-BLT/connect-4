@@ -358,6 +358,7 @@ public class ComputerAI {
 		while (luckyIndexes.size() != numLucky) {
 			int index = (int) (Math.random() * (state.getPieces().length * state.getPieces()[0].length)); //error here...
 			luckyIndexes.add(index);
+			//System.out.println(index); for debugging
 		}
 	}
 

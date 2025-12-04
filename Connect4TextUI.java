@@ -107,19 +107,19 @@ public class Connect4TextUI extends JPanel {
     }
 
     private void handleGameInput(String line) {
-        if (line.equals("undo")) {
+        if (line.equals("undo") && !state.findLuck()) {
             state.undo();
             printBoard();
             promptMove();
-        } else if (line.equals("restart")) {
+        } else if (line.equals("restart") && !state.findLuck()) {
             state.restart();
             printBoard();
             promptMove();
-        } else if (line.equals("save")) {
+        } else if (line.equals("save") && !state.findLuck()) {
             state.saveToTextFile(saveFile.getName());
             display.append("Game saved.\n");
             promptMove();
-        } else if (line.equals("exit")) {
+        } else if (line.equals("exit") && !state.findLuck()) {
             // Reset the internal state so the game is ready if they come back
             display.setText("");
             setupStep = 0;
@@ -129,16 +129,41 @@ public class Connect4TextUI extends JPanel {
             // Switch back to the main menu
             // CHECK THIS STRING: Make sure "MainMenu" matches your main class configuration
             parentLayout.show(parentPanel, "MainMenu");
-        } else {
+        } else if(line.equals("claim") && state.findLuck()) {
+            state.setLucky();
+            printBoard();
+
+            if(state.findLuck()) {
+                display.append("ANOTHER LUCKY COIN HAS APPEARED!\n");
+                display.append("Type 'claim' to claim the coin, or 'reject' to leave the coin.\n");
+            }
+            else {
+                promptMove();
+            }
+        }else if(line.equals("reject") && state.findLuck()) {
+            state.rejectLucky();
+            printBoard();
+
+            if(state.findLuck()) {
+                display.append("ANOTHER LUCKY COIN HAS APPEARED!\n");
+                display.append("Type 'claim' to claim the coin, or 'reject' to leave the coin.\n");
+            }
+            else {
+                promptMove();
+            }
+        }else if(!state.findLuck()) {
             try {
                 int col = Integer.parseInt(line);
                 if (col < 1 || col > state.getPieces().length) {
                     display.append("Invalid column. Try again.\n");
                 } else {
-                    state.move(col, null);
+                    state.move(col, null, display);
                     printBoard();
                     if (state.getError() != null) {
                         display.append("Error: " + state.getError() + "\n");
+                    } else if (state.findLuck()) {
+                        display.append("A LUCKY COIN HAS APPEARED!\n");
+                        display.append("Type 'claim' to claim the coin, or 'reject' to leave the coin.\n");
                     } else if (state.getRedWins()) {
                         display.append("RED WINS!\n");
                         display.append("Type 'restart' to play again or 'exit' to quit.\n");
@@ -154,9 +179,12 @@ public class Connect4TextUI extends JPanel {
             }
             
             // Only prompt for move if game is not over
-            if (!state.getGameOver()) {
+            if (!state.getGameOver() && !state.findLuck()) {
                 promptMove();
             }
+        } else {
+            printBoard();
+            display.append("Invalid input. Please type 'claim' to claim the coin, or 'reject' to leave the coin.\n");
         }
     }
 

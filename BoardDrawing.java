@@ -55,7 +55,7 @@ public class BoardDrawing extends JComponent {
             public void mousePressed(MouseEvent e) {
                 int col = computeColumnFromX(e.getX());
                 if (col >= 0 && isPlaceableColumn(col) && !state.getGameOver()) {
-                    state.move(col + 1, b); // GameState.move expects 1-based column
+                    state.move(col + 1, b, null); // GameState.move expects 1-based column
                     repaint();
                 }
             }
