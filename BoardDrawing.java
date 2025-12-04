@@ -1,6 +1,6 @@
 import java.awt.*;
-import java.awt.geom.*;
 import java.awt.event.*;
+import java.awt.geom.*;
 import java.util.ArrayList;
 import javax.swing.*;
 
@@ -156,9 +156,11 @@ public class BoardDrawing extends JComponent {
                     case 'y':
                         baseColor = Color.yellow;
                         break;
-                   default: // <-- NEW turquoise coin
-                        boolean test = True;
+                    case 't': // <-- NEW turquoise coin
                         baseColor = new Color(64, 224, 208); // turquoise
+                        break;
+                    default:
+                        baseColor = Color.gray;
                         break;
                 }
 
@@ -176,7 +178,7 @@ public class BoardDrawing extends JComponent {
                 g2.setStroke(new BasicStroke(2));
                 g2.draw(highlight);
 
-                if (test) {
+                if (color == 't') {
                     g2.setColor(Color.black);
 
                     int cx = x + size / 2;
