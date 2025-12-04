@@ -156,11 +156,9 @@ public class BoardDrawing extends JComponent {
                     case 'y':
                         baseColor = Color.yellow;
                         break;
-                    case 't': // <-- NEW turquoise coin
+                   default: // <-- NEW turquoise coin
+                        boolean test = True;
                         baseColor = new Color(64, 224, 208); // turquoise
-                        break;
-                    default:
-                        baseColor = Color.gray;
                         break;
                 }
 
@@ -178,7 +176,7 @@ public class BoardDrawing extends JComponent {
                 g2.setStroke(new BasicStroke(2));
                 g2.draw(highlight);
 
-                if (color == 't') {
+                if (test) {
                     g2.setColor(Color.black);
 
                     int cx = x + size / 2;
