@@ -1,4 +1,5 @@
 import java.awt.Point;
+import java.util.HashSet;
 import java.util.Random;
 import java.util.Stack;
 
@@ -31,6 +32,7 @@ public class GameState {
     private Stack<Point> luckyMoves;
     private Stack<Point> possibleLuckyMoves;
     private boolean foundLucky;
+    private HashSet<Integer> luckyIndexes = new HashSet<Integer>();
 
     private boolean player1Turn = true;
     private boolean player1Red;
@@ -77,6 +79,11 @@ public class GameState {
         moves = new Stack<>();
         luckyMoves = new Stack<>();
         possibleLuckyMoves = new Stack<>();
+
+        while (luckyIndexes.size() != maxLuck) {
+			int index = (int) (Math.random() * (pieces.length * pieces[0].length));
+			luckyIndexes.add(index);
+		}
     }
 
     public GameState(int difficulty, boolean vsComputer) {
@@ -84,7 +91,6 @@ public class GameState {
         computerMode = vsComputer;
         if (vsComputer) {
             ai = new ComputerAI(this, difficulty);
-			ai.setLucky();
         }
     }
     public GameState() {
@@ -135,6 +141,9 @@ public class GameState {
     public boolean findLuck() {
         return foundLucky;
     }
+    public int getDifficulty() {
+        return difficulty;
+    }
 
 
     //
@@ -170,12 +179,13 @@ public class GameState {
 
         moves.push(new Point(col - 1, y));
         checkForWin();
+        
 
         //If the game isnt over, we check for lucky coins
         if(!gameOver) {
             if(player1Turn && computerMode) {
                 //if the lucky coin was on the players turn
-                int lucky1 = ai.checkLucky(moves.size()-1);
+                int lucky1 = ai.checkLucky(moves.size()-1, luckyIndexes);
                 if(lucky1 > -1) {
                     int luckyY = 0;
                     while (luckyY < yCell && pieces[lucky1][luckyY].getColor() != 'o') {
@@ -221,7 +231,7 @@ public class GameState {
                 }
 
                 //if the lucky coin was on the ai's last turn
-                int lucky2 = ai.checkLucky(moves.size());
+                int lucky2 = ai.checkLucky(moves.size(), luckyIndexes);
                 if(lucky2 > -1) {
                     int luckyY = 0;
                     while (luckyY < yCell && pieces[lucky2][luckyY].getColor() != 'o') {
@@ -264,13 +274,16 @@ public class GameState {
                     }
                 }
             }
+            checkForWin();
+        }
 
+        if(!gameOver) {
             redsTurn = !redsTurn;
-            player1Turn = !player1Turn; //Keeping track of the players turn, mainly for lucky coins and AI turns
+            player1Turn = !player1Turn;
         }
 
         // Computers Move
-        if (computerMode && !redsTurn && !gameOver) {
+        if (computerMode && !player1Turn && !gameOver) {
             int aiCol = ai.chooseMove();
             move(aiCol + 1, board, text);
         }
@@ -289,6 +302,8 @@ public class GameState {
         if(possibleLuckyMoves.size() == 0) {
             foundLucky = false;
         }
+
+        checkForWin();
     }
 
     public void rejectLucky() {
@@ -316,18 +331,18 @@ public class GameState {
         error = null;
         if (moves.empty()) {
             setErrorMessage();
-            if(player1Turn && computerMode && gameOver) {
-                player1Turn = !player1Turn;
-                return;
-            }
+        }
 
-
-            Point lastMove = moves.pop();
-            if(luckyMoves.size() >0) {
+        System.out.println(player1Turn + " - " + redsTurn);
+        if(player1Turn && computerMode && gameOver) {
+            if(luckyMoves.size() > 0) {
+                Point lastMove = moves.pop();
                 Point luckyMove = luckyMoves.pop();
                 boolean noMore = false;
 
+                System.out.println("about to pop!");
                 while(lastMove.x == luckyMove.x && lastMove.y == luckyMove.y) {
+                    System.out.println("Popped the Lucky one");
                     pieces[lastMove.x][lastMove.y].becomeOpen();
                     lastMove = moves.pop();
 
@@ -339,23 +354,71 @@ public class GameState {
                     }
                 }
 
+                moves.push(lastMove);
                 if(!noMore) {
                     luckyMoves.push(luckyMove);
                 }
-            }  
-            
-
-            pieces[lastMove.x][lastMove.y].undo();
-
-            if (gameOver) {
-                gameOver = false;
-                redWins = false;
-                yellowWins = false;
-            } else {
-                redsTurn = !redsTurn;
+            }
+            player1Turn = !player1Turn;
+            redsTurn = !redsTurn;
+            if(text != null) {
+                undo();
+            }
+            return;
+        }
+        else if(!player1Turn && computerMode && gameOver) {
+            if((player1Red && redWins) || (!player1Red && yellowWins)) {
                 player1Turn = !player1Turn;
+                redsTurn = !redsTurn;
             }
         }
+
+        if(gameOver) {
+            if(redWins) {
+                redWinCount--;
+            }
+            else
+                yellowWinCount--;
+        }
+
+        Point lastMove = moves.pop();
+        if(luckyMoves.size() >0) {
+            Point luckyMove = luckyMoves.pop();
+            boolean noMore = false;
+
+            while(lastMove.x == luckyMove.x && lastMove.y == luckyMove.y) {
+                pieces[lastMove.x][lastMove.y].becomeOpen();
+                lastMove = moves.pop();
+
+                if(luckyMoves.size()>0) {
+                    luckyMove = luckyMoves.pop();
+                }
+                else {
+                    noMore = true;
+                }
+            }
+
+            if(!noMore) {
+                luckyMoves.push(luckyMove);
+            }
+        }  
+        
+
+        pieces[lastMove.x][lastMove.y].undo();
+
+        if (gameOver) {
+            gameOver = false;
+            redWins = false;
+            yellowWins = false;
+        } else {
+            redsTurn = !redsTurn;
+            player1Turn = !player1Turn;
+        }
+
+        if(computerMode && text != null && !player1Turn) {
+            undo();
+        }
+        System.out.println(player1Turn + " : " + redsTurn);
     }
 
     public void restart() {
@@ -511,10 +574,19 @@ public class GameState {
 	        writer.println(yellowWinCount);
 
 	        writer.println(moves.size());
-
 	        for (Point p : moves) {
 	            writer.println(p.x + "," + p.y);
 	        }
+
+            writer.println(luckyMoves.size());
+            for(Point l : luckyMoves) {
+                writer.println(l.x + "," + l.y);
+            }
+
+            writer.println(maxLuck);
+            for(int i : luckyIndexes) {
+                writer.println(i);
+            }
 
 	        for (int i = 0; i < xCell; i++) {
 	            for (int j = 0; j < yCell; j++) {
@@ -549,6 +621,19 @@ public class GameState {
 	            String[] parts = reader.readLine().split(",");
 	            gs.moves.push(new Point(Integer.parseInt(parts[0]), Integer.parseInt(parts[1])));
 	        }
+
+            int luckyCount = Integer.parseInt(reader.readLine());
+	        gs.luckyMoves.clear();
+	        for (int i = 0; i < luckyCount; i++) {
+	            String[] parts = reader.readLine().split(",");
+	            gs.luckyMoves.push(new Point(Integer.parseInt(parts[0]), Integer.parseInt(parts[1])));
+	        }
+
+            gs.maxLuck = Integer.parseInt(reader.readLine());
+            gs.luckyIndexes.clear();
+            for(int i = 0; i < gs.maxLuck; i++) {
+                gs.luckyIndexes.add(Integer.parseInt(reader.readLine()));
+            }
 
 	        for (int i = 0; i < gs.xCell; i++) {
 	            String line = reader.readLine();

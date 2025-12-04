@@ -117,8 +117,10 @@ public class Connect4TextUI extends JPanel {
             promptMove();
         } else if (line.equals("save") && !state.findLuck()) {
             state.saveToTextFile(saveFile.getName());
-            display.append("Game saved.\n");
-            promptMove();
+            display.setText("Game saved.\n");
+            setupStep = 0;
+            printIntro();
+            promptMode();
         } else if (line.equals("exit") && !state.findLuck()) {
             // Reset the internal state so the game is ready if they come back
             display.setText("");
@@ -137,8 +139,17 @@ public class Connect4TextUI extends JPanel {
                 display.append("ANOTHER LUCKY COIN HAS APPEARED!\n");
                 display.append("Type 'claim' to claim the coin, or 'reject' to leave the coin.\n");
             }
-            else {
+            else if(!state.getGameOver()){
                 promptMove();
+            }
+            else {
+                if (state.getRedWins()) {
+                    display.append("RED WINS!\n");
+                    display.append("Type 'restart' to play again or 'exit' to quit.\n");
+                } else if (state.getYellowWins()) {
+                    display.append("YELLOW WINS!\n");
+                    display.append("Type 'restart' to play again or 'exit' to quit.\n");
+                }
             }
         }else if(line.equals("reject") && state.findLuck()) {
             state.rejectLucky();

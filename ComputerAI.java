@@ -351,19 +351,8 @@ public class ComputerAI {
 		}
 		return copy;
 	}
-
-	private HashSet<Integer> luckyIndexes = new HashSet<Integer>();
-
-	public void setLucky() {
-		while (luckyIndexes.size() != numLucky) {
-			int index = (int) (Math.random() * (state.getPieces().length * state.getPieces()[0].length)); //error here...
-			luckyIndexes.add(index);
-			//System.out.println(index); for debugging
-		}
-	}
-
 	
-	public int checkLucky(int moveNum) {
+	public int checkLucky(int moveNum, HashSet<Integer> luckyIndexes) {
 	    if (luckyIndexes.contains(moveNum)) {
 			return doLucky();
 	    }

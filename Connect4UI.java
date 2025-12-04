@@ -156,6 +156,16 @@ public class Connect4UI {
 				if (loaded != null) {
 					state = loaded;
 					board = new BoardDrawing(state);
+					int cols = state.getPieces().length;
+					int rows = state.getPieces()[0].length;
+					int width = 200 + cols * 50;
+					int height = 200 + rows * 50;
+					if(loaded.getDifficulty() == 2) {
+						width = 200 + cols * 40;
+						height = 200 + rows * 40;
+					}
+					frame.setSize(Math.max(width, 750), Math.max(height, 550));
+
 					setupGameButtons();
 					cardLayout.show(mainPanel, "GAME");
 				} else {
@@ -265,7 +275,7 @@ public class Connect4UI {
 	    JButton buttonSave = specialButton("Save & Exit", buttonFont);
 	    buttonSave.addActionListener(e -> {
 	        state.saveToTextFile("connect4_save.txt");
-	        System.exit(0);
+	        cardLayout.show(mainPanel, "HOME");
 	    });
 
 	    
