@@ -164,7 +164,8 @@ public class Connect4UI {
 						width = 200 + cols * 40;
 						height = 200 + rows * 40;
 					}
-					frame.setSize(Math.max(width, 750), Math.max(height, 550));
+					Dimension game = frame.getSize();
+					frame.setSize(Math.max(Math.max(width, 750), (int)game.getWidth()), Math.max(Math.max(height, 550), (int)game.getHeight()));
 
 					setupGameButtons();
 					cardLayout.show(mainPanel, "GAME");
@@ -184,7 +185,9 @@ public class Connect4UI {
 				int rows = state.getPieces()[0].length;
 				int width = 200 + cols * 50;
 				int height = 200 + rows * 50;
-				frame.setSize(Math.max(width, 750), Math.max(height, 550));
+				
+				Dimension game = frame.getSize();
+				frame.setSize(Math.max(Math.max(width, 750), (int)game.getWidth()), Math.max(Math.max(height, 550), (int)game.getHeight()));
 
 				setupGameButtons();
 				cardLayout.show(mainPanel, "GAME");
@@ -200,7 +203,9 @@ public class Connect4UI {
 				int rows = state.getPieces()[0].length;
 				int width = 200 + cols * 50;
 				int height = 200 + rows * 50;
-				frame.setSize(Math.max(width, 750), Math.max(height, 550));
+				
+				Dimension game = frame.getSize();
+				frame.setSize(Math.max(Math.max(width, 750), (int)game.getWidth()), Math.max(Math.max(height, 550), (int)game.getHeight()));
 
 				setupGameButtons();
 				cardLayout.show(mainPanel, "GAME");
@@ -216,7 +221,9 @@ public class Connect4UI {
 				int rows = state.getPieces()[0].length;
 				int width = 200 + cols * 40;
 				int height = 200 + rows * 40;
-				frame.setSize(Math.max(width, 750), Math.max(height, 550));
+				
+				Dimension game = frame.getSize();
+				frame.setSize(Math.max(Math.max(width, 750), (int)game.getWidth()), Math.max(Math.max(height, 550), (int)game.getHeight()));
 
 				setupGameButtons();
 				cardLayout.show(mainPanel, "GAME");
