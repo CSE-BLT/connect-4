@@ -131,9 +131,9 @@ public class GameState {
 	}
 	public int getRedWinCount() {
 		return redWinCount; 
-		}
-	public int getYellowWinCount() 
-	{ return yellowWinCount;
+	}
+	public int getYellowWinCount() { 
+        return yellowWinCount;
 	}
 	public ComputerAI getAI() {
 	    return ai;
@@ -283,7 +283,7 @@ public class GameState {
         }
 
         // Computers Move
-        if (computerMode && !player1Turn && !gameOver) {
+        if (computerMode && !player1Turn && !gameOver && !foundLucky) {
             int aiCol = ai.chooseMove();
             move(aiCol + 1, board, text);
         }
@@ -314,18 +314,6 @@ public class GameState {
             foundLucky = false;
         }
     }
-
-    private void printBoard() {
-        for (int row = pieces[0].length - 1; row >= 0; row--) {
-            for (int col = 0; col < pieces.length; col++) {
-                char c = pieces[col][row].getColor();
-                text.append("[" + c + "]");
-            }
-            text.append("\n");
-        }
-        text.setCaretPosition(text.getDocument().getLength());
-    }
-
 	
     public void undo() {
         error = null;

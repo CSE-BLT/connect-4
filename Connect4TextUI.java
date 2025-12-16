@@ -99,7 +99,12 @@ public class Connect4TextUI extends JPanel {
         for (int row = board[0].length - 1; row >= 0; row--) {
             for (int col = 0; col < board.length; col++) {
                 char c = board[col][row].getColor();
-                display.append("[" + c + "]");
+                if(c == 'o') {
+                    display.append("[ ]");
+                }
+                else {
+                    display.append("[" + c + "]");
+                }
             }
             display.append("\n");
         }
@@ -121,6 +126,7 @@ public class Connect4TextUI extends JPanel {
             setupStep = 0;
             printIntro();
             promptMode();
+            parentLayout.show(parentPanel, "MainMenu");
         } else if (line.equals("exit") && !state.findLuck()) {
             // Reset the internal state so the game is ready if they come back
             display.setText("");
@@ -133,16 +139,31 @@ public class Connect4TextUI extends JPanel {
             parentLayout.show(parentPanel, "MainMenu");
         } else if(line.equals("claim") && state.findLuck()) {
             state.setLucky();
-            printBoard();
 
             if(state.findLuck()) {
+                printBoard();
                 display.append("ANOTHER LUCKY COIN HAS APPEARED!\n");
                 display.append("Type 'claim' to claim the coin, or 'reject' to leave the coin.\n");
             }
             else if(!state.getGameOver()){
-                promptMove();
+                int aiCol = state.getAI().chooseMove();
+                state.move(aiCol + 1, null, display);
+                printBoard();
+                if(!state.getGameOver()) {
+                    promptMove();
+                } else if (state.getRedWins()) {
+                    display.append("RED WINS!\n");
+                    display.append("Type 'restart' to play again or 'exit' to quit.\n");
+                } else if (state.getYellowWins()) {
+                    display.append("YELLOW WINS!\n");
+                    display.append("Type 'restart' to play again or 'exit' to quit.\n");
+                } else if (state.getGameOver()) {
+                    display.append("It's a tie!\n");
+                    display.append("Type 'restart' to play again or 'exit' to quit.\n");
+                }
             }
             else {
+                printBoard();
                 if (state.getRedWins()) {
                     display.append("RED WINS!\n");
                     display.append("Type 'restart' to play again or 'exit' to quit.\n");
@@ -153,14 +174,28 @@ public class Connect4TextUI extends JPanel {
             }
         }else if(line.equals("reject") && state.findLuck()) {
             state.rejectLucky();
-            printBoard();
 
             if(state.findLuck()) {
+                printBoard();
                 display.append("ANOTHER LUCKY COIN HAS APPEARED!\n");
                 display.append("Type 'claim' to claim the coin, or 'reject' to leave the coin.\n");
             }
             else {
-                promptMove();
+                int aiCol = state.getAI().chooseMove();
+                state.move(aiCol + 1, null, display);
+                printBoard();
+                if(!state.getGameOver()) {
+                    promptMove();
+                } else if (state.getRedWins()) {
+                    display.append("RED WINS!\n");
+                    display.append("Type 'restart' to play again or 'exit' to quit.\n");
+                } else if (state.getYellowWins()) {
+                    display.append("YELLOW WINS!\n");
+                    display.append("Type 'restart' to play again or 'exit' to quit.\n");
+                } else if (state.getGameOver()) {
+                    display.append("It's a tie!\n");
+                    display.append("Type 'restart' to play again or 'exit' to quit.\n");
+                }
             }
         }else if(!state.findLuck()) {
             try {
@@ -183,6 +218,7 @@ public class Connect4TextUI extends JPanel {
                         display.append("Type 'restart' to play again or 'exit' to quit.\n");
                     } else if (state.getGameOver()) {
                         display.append("It's a tie!\n");
+                        display.append("Type 'restart' to play again or 'exit' to quit.\n");
                     }
                 }
             } catch (NumberFormatException e) {
